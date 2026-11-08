@@ -6,8 +6,8 @@ Sole developer: Bhuvan Tej. Guide: Dr Srividya G. **Hard deadline: 25 Nov 2026.*
 
 ## Current status
 
-- **Stage 1 in progress.** Built: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool and filming guide.
-- **Next:** tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`), then Stage 2.
+- **Stage 1 built, Flask API built.** Done: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool, filming guide, and the HTTP API with background analysis jobs.
+- **Next:** React frontend, once the developer approves starting it. Separately, tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`).
 - **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank only on hold phases inside a push-up clip.
 - **Not validated yet:** whether any check catches real form faults, front-view checks, and lunge on clean footage. All of this needs the filmed clips.
 - All thresholds in `content/rules/` are provisional until tuned on labelled clips. Library text and `content/plan_rules.json` are unreviewed: they need checking by the guide or a qualified trainer.
@@ -70,14 +70,25 @@ formvision/
 content/            exercises.json, plan_rules.json, rules/<exercise>.json (_common.json is shared)
 eval/               manifest.json (labelled clips), FILMING_GUIDE.md (generated from it)
 ui/streamlit_app.py Temporary test interface
-api/ web/           Planned for Stage 2
+api/
+  app.py            create_app factory; backend and paths are injectable for tests
+  docs.py           route() validates input, wraps output and documents itself; builds OpenAPI
+  errors.py         One error shape: {"error": {"code", "message", "details"}}
+  jobs.py           One background worker. Owns temporary media and its deletion
+  schemas.py        HTTP-only shapes. Core models are reused directly
+  routes/           system, library, profiles, training, analysis. Thin, with no business logic
+web/                Planned for Stage 2
 scripts/            Downloads, Phase 0 check, review_clip.py, evaluate_clips.py
-tests/              test_engine_logic, test_engine_footage, test_trainer, test_store, test_evaluation, test_streamlit_page
+tests/              test_engine_logic, test_engine_footage, test_trainer, test_store, test_evaluation, test_streamlit_page, test_api, test_api_integration
 ```
+
+**API conventions:** base path `/api/v1`, documented at `/api/v1/openapi.json` (generate React types from this). Success is `{"data": ...}`, with `meta` on paged lists. Poll `GET /analysis/jobs/{id}` for progress. A clip the app cannot judge is a *completed* job with `analysis_status` saying so, while `failed` means the file could not be processed.
+
+**Uploaded media is temporary:** the original is deleted when analysis ends. The standard copy exists only for replay and is deleted on job expiry (1 hour), on `DELETE`, and at server stop or start. Only measurements reach SQLite.
 
 **To add an exercise:** write `engine/exercises/<id>.py`, add `content/rules/<id>.json`, register it in `exercises/__init__.py`. The pipeline does not change.
 
-**Setup:** `python -m venv .venv`, `pip install -e ".[ui,dev]"`, `python scripts/download_models.py`. Run with `streamlit run ui/streamlit_app.py`, or `formvision clip.mp4 --exercise squat`.
+**Setup:** `python -m venv .venv`, `pip install -e ".[ui,api,dev]"`, `python scripts/download_models.py`. Run with `python -m api` (add `--lan` for a phone on the same Wi-Fi), `streamlit run ui/streamlit_app.py`, or `formvision clip.mp4 --exercise squat`.
 
 ## Coding conventions
 

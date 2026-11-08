@@ -425,19 +425,24 @@ def analyse_video(
     )
     on_progress("Checking your form", 0.92)
     result = analyse_pose(spec, sequence, people=_people_in_clip(backend, info), model=backend.name)
+    if info.duration_s >= MAX_DURATION_S - 0.1:
+        result.reasons.append(f"Only the first {MAX_DURATION_S / 60:.0f} minutes of this video were analysed.")
     if include_track and result.status != "could_not_assess":
         result.pose_track = pose_track(sequence, clean_pose(sequence))
     on_progress("Done", 1.0)
     return result, info.path
 
 
-def analyse_photo(source: str | Path, exercise_id: str, *, backend: PoseBackend | None = None) -> AnalysisResult:
+def analyse_photo(source: str | Path, exercise_id: str, *, backend: PoseBackend | None = None, include_track: bool = False) -> AnalysisResult:
     """Assess a single moment. Only position checks valid for the phase shown are applied."""
     spec = get_exercise(exercise_id)
     backend = backend or MediaPipeBackend()
     rgb = load_image(source)
     sequence = backend.process_image(rgb)
-    return analyse_photo_pose(spec, sequence, people=backend.count_people(rgb), model=backend.name)
+    result = analyse_photo_pose(spec, sequence, people=backend.count_people(rgb), model=backend.name)
+    if include_track and result.status != "could_not_assess":
+        result.pose_track = pose_track(sequence, clean_pose(sequence))
+    return result
 
 
 def analyse_photo_pose(spec: ExerciseSpec, sequence: PoseSequence, *, people: int | None, model: str) -> AnalysisResult:

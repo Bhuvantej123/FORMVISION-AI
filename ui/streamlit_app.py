@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -27,7 +28,7 @@ from formvision.trainer.progression import recommendations
 
 VIDEO_TYPES = ["mp4", "mov", "webm", "avi", "mkv", "m4v"]
 PHOTO_TYPES = ["jpg", "jpeg", "png", "webp"]
-WORK_DIR = Path("data/work")
+WORK_DIR = Path("data/streamlit_session")
 STATUS_LABELS = {
     "good": ("Good", "green"),
     "borderline": ("Borderline", "orange"),
@@ -43,6 +44,16 @@ st.caption("Temporary test interface")
 @st.cache_resource
 def get_backend() -> MediaPipeBackend:
     return MediaPipeBackend()
+
+
+@st.cache_resource
+def clear_previous_session_videos() -> bool:
+    """Uploaded videos are never kept: copies from an earlier run of this server are removed."""
+    shutil.rmtree(WORK_DIR, ignore_errors=True)
+    return True
+
+
+clear_previous_session_videos()
 
 
 store = Store(os.environ.get("FORMVISION_DB", "data/formvision.sqlite3"))

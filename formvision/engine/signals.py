@@ -102,8 +102,10 @@ def clean_pose(sequence: PoseSequence) -> CleanPose:
     if sequence.frame_count == 1:
         return CleanPose(xy, visibility, sequence.world.copy(), sequence.timestamps_ms, detected, 0.0, sequence.width, sequence.height)
 
-    steps = np.diff(sequence.timestamps_ms)
-    fps = 1000.0 / float(np.median(steps)) if len(steps) else 30.0
+    # Use the whole span. One rounded millisecond step reads 30 fps as 30.3, which would drift
+    # the overlay about 9 frames out of sync over a 30-second clip.
+    span_ms = float(sequence.timestamps_ms[-1] - sequence.timestamps_ms[0])
+    fps = round(1000.0 * (sequence.frame_count - 1) / span_ms, 2) if span_ms > 0 else 30.0
     xy, visibility = fix_left_right_swaps(xy, visibility)
     world = sequence.world.copy()
 

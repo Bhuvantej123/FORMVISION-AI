@@ -67,6 +67,13 @@ def test_left_right_swap_is_undone():
     assert np.allclose(fixed[5, 23:33], original[5, 23:33])
 
 
+@pytest.mark.parametrize("fps", [24.0, 25.0, 30.0, 60.0])
+def test_frame_rate_is_exact_so_overlays_stay_in_sync(fps):
+    """Regression: rounded timestamps read 30 fps as 30.3, drifting the overlay over a long clip."""
+    frames = [syn.side_squat_frame(170.0) for _ in range(int(fps * 30))]
+    assert clean_pose(syn.sequence_from_frames(frames, fps=fps)).fps == fps
+
+
 @pytest.mark.parametrize("reps", [1, 3, 8])
 def test_count_reps_matches_known_count(reps):
     result = count_reps(syn.rep_curve(reps, 170.0, 85.0), 30.0, min_range=25.0)
@@ -295,6 +302,37 @@ def test_changing_tempo_is_reported():
     curve = np.concatenate([syn.rep_curve(1, 172.0, 85.0, seconds_per_rep=s) for s in (1.0, 4.0, 1.0, 4.0)])
     result = analyse("squat", [syn.side_squat_frame(k) for k in curve])
     assert status_of(result, "tempo_consistency") == "possible_issue"
+
+
+def test_long_video_says_it_was_cut_short(tmp_path, monkeypatch):
+    """Regression: videos over the time limit were cut silently."""
+    import av
+
+    from formvision.engine import pipeline
+
+    source = tmp_path / "long.mp4"
+    with av.open(str(source), "w") as output:
+        stream = output.add_stream("libx264", rate=30)
+        stream.width, stream.height, stream.pix_fmt = 64, 64, "yuv420p"
+        for _ in range(90):
+            for packet in stream.encode(av.VideoFrame.from_ndarray(np.zeros((64, 64, 3), dtype=np.uint8), format="rgb24")):
+                output.mux(packet)
+        for packet in stream.encode():
+            output.mux(packet)
+
+    class Fake:
+        name = "fake"
+
+        def process_frames(self, frames, *, on_progress=None):
+            list(frames)
+            return syn.sequence_from_frames(side_squats())
+
+        def count_people(self, rgb):
+            return 1
+
+    monkeypatch.setattr(pipeline, "MAX_DURATION_S", 2.0)
+    result, _ = pipeline.analyse_video(source, "squat", work_dir=tmp_path / "work", backend=Fake())
+    assert any("were analysed" in reason for reason in result.reasons)
 
 
 def test_consistency_needs_three_reps():

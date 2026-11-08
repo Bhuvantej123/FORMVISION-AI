@@ -191,7 +191,19 @@ class Store:
                 ))
         return results
 
+    def delete_workout(self, profile_id: int, workout_id: int) -> bool:
+        """Remove a logged workout, for correcting mistakes. Returns False if it was not found."""
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM workouts WHERE id = ? AND profile_id = ?", (workout_id, profile_id))
+            return cursor.rowcount > 0
+
     # ------------------------------------------------------------ analyses
+
+    def get_analysis_result(self, profile_id: int, analysis_id: int) -> AnalysisResult | None:
+        """The saved result for one analysis. Per-frame data is not kept, so it holds none."""
+        with self._connect() as connection:
+            row = connection.execute("SELECT result FROM analyses WHERE id = ? AND profile_id = ?", (analysis_id, profile_id)).fetchone()
+        return AnalysisResult.model_validate_json(row["result"]) if row else None
 
     def save_analysis(self, profile_id: int, result: AnalysisResult, created_on: date | None = None) -> int:
         """Keep measurements and check results. Bulky per-frame data is left out."""

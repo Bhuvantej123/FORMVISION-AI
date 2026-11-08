@@ -318,12 +318,17 @@ def _guideline_check(profile: Profile, sessions: list[Session]) -> GuidelineChec
     )
 
 
-def generate_plan(profile: Profile, overrides: dict[str, str] | None = None) -> Plan:
-    """Build a weekly plan. Overrides are accepted progressions and still pass the safety filter."""
+def require_safety_acceptance(profile: Profile) -> None:
+    """Exercise guidance is withheld until the safety conditions are met. Raises PlanRefused if not."""
     if not profile.acknowledged_disclaimer:
-        raise PlanRefused("Please read and accept the safety notice before getting a plan.")
+        raise PlanRefused("Please read and accept the safety notice first.")
     if profile.age_group == "teen" and not profile.adult_supervision_confirmed:
         raise PlanRefused("Under-18s need to confirm that an adult will supervise their exercise.")
+
+
+def generate_plan(profile: Profile, overrides: dict[str, str] | None = None) -> Plan:
+    """Build a weekly plan. Overrides are accepted progressions and still pass the safety filter."""
+    require_safety_acceptance(profile)
 
     unfilled: set[str] = set()
     sessions = [_build_session(day, kind, profile, overrides or {}, unfilled) for day, kind in _weekly_layout(profile)]

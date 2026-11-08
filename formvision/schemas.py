@@ -14,6 +14,14 @@ DISCLAIMER = (
     "Minors should exercise under adult supervision."
 )
 
+NOT_MEASURABLE = (
+    "Lower-back rounding",
+    "Core bracing and muscle activation",
+    "Shoulder-blade movement",
+    "Weight distribution across the foot",
+    "How much weight is being lifted",
+)
+
 CheckStatus = Literal["good", "borderline", "possible_issue", "could_not_assess"]
 AnalysisStatus = Literal["ok", "could_not_assess", "unsupported_movement"]
 

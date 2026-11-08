@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -125,18 +125,19 @@ class Plan(BaseModel):
 class WorkoutEntry(BaseModel):
     exercise_id: str
     unit: Literal["reps", "seconds"]
-    amounts: list[float] = Field(min_length=1)  # Reps or seconds actually done in each set
-    target_sets: int
-    target_low: int
-    target_high: int
+    # Reps or seconds actually done in each set
+    amounts: list[Annotated[float, Field(ge=0, le=7200)]] = Field(min_length=1, max_length=20)
+    target_sets: int = Field(ge=1, le=20)
+    target_low: int = Field(ge=0)
+    target_high: int = Field(ge=0)
     effort: Effort
     pain: bool = False
 
 
 class WorkoutLog(BaseModel):
     performed_on: date
-    entries: list[WorkoutEntry] = Field(min_length=1)
-    notes: str = ""
+    entries: list[WorkoutEntry] = Field(min_length=1, max_length=50)
+    notes: str = Field(default="", max_length=1000)
 
 
 class StoredWorkout(WorkoutLog):
