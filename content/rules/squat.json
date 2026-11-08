@@ -1,0 +1,88 @@
+{
+  "exercise": "squat",
+  "checks": [
+    {
+      "id": "squat_depth",
+      "title": "Squat depth",
+      "metric": "knee_angle_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 100,
+      "flag": 120,
+      "message_good": "You reached good depth, with your knee at about {value:.0f}° at the bottom.",
+      "message_issue": "Your knee stayed at about {value:.0f}° at the bottom, shallower than a full squat.",
+      "why": "Working through a fuller range of motion trains your legs more completely.",
+      "cue": "Sit a little lower, as far as is comfortable, while keeping your heels down."
+    },
+    {
+      "id": "squat_torso",
+      "title": "Torso position",
+      "metric": "torso_lean_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 50,
+      "flag": 65,
+      "message_good": "Your chest stayed reasonably upright, leaning about {value:.0f}° at the bottom.",
+      "message_issue": "Your torso leaned forward about {value:.0f}° at the bottom.",
+      "why": "Some forward lean is normal, but a lot can shift work away from the legs and onto the back.",
+      "cue": "Keep your chest lifted and think about sitting down between your hips."
+    },
+    {
+      "id": "squat_heels",
+      "title": "Heels on the floor",
+      "metric": "heel_lift_max",
+      "views": ["side"],
+      "better": "lower",
+      "good": 0.08,
+      "flag": 0.16,
+      "unit": " shin lengths",
+      "photo": false,
+      "message_good": "Your heels stayed on the floor.",
+      "message_issue": "Your heels appeared to lift.",
+      "why": "Lifted heels can make you less stable and put more pressure on the knees.",
+      "cue": "Press through your whole foot, and try a slightly wider stance if your heels keep rising."
+    },
+    {
+      "id": "squat_lockout",
+      "title": "Standing tall at the top",
+      "metric": "knee_angle_top",
+      "views": ["side"],
+      "better": "higher",
+      "good": 160,
+      "flag": 145,
+      "min_confidence": 0.5,
+      "message_good": "You stood up fully between reps.",
+      "message_issue": "Your knees stayed bent at about {value:.0f}° at the top.",
+      "why": "Standing fully finishes each rep through the whole range of motion.",
+      "cue": "Finish each rep by standing tall and squeezing your glutes."
+    },
+    {
+      "id": "squat_knee_tracking",
+      "title": "Knees in line with feet",
+      "metric": "knee_gap_bottom",
+      "views": ["front"],
+      "better": "higher",
+      "good": 0.9,
+      "flag": 0.72,
+      "unit": " × ankle width",
+      "message_good": "Your knees stayed in line with your feet.",
+      "message_issue": "Your knees appeared to move inward at the bottom.",
+      "why": "Keeping knees in line with your toes helps your hips and legs share the load.",
+      "cue": "Push your knees gently outward, in line with your toes, as you lower and rise."
+    },
+    {
+      "id": "squat_hip_shift",
+      "title": "Even left and right",
+      "metric": "hip_shift_bottom",
+      "views": ["front"],
+      "better": "lower",
+      "good": 0.12,
+      "flag": 0.25,
+      "unit": " × stance width",
+      "message_good": "Your hips stayed centred over your feet.",
+      "message_issue": "Your hips appeared to shift to one side at the bottom.",
+      "why": "A sideways shift can mean one leg is doing more of the work.",
+      "cue": "Spread your weight evenly across both feet, and lower the depth if the shift appears near the bottom."
+    }
+  ]
+}

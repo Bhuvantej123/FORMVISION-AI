@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Large or private local data: videos, pose caches, the database
+data/
+models/
+*.sqlite
+*.sqlite3
+
+node_modules/
+dist/
+.env

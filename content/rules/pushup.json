@@ -1,0 +1,70 @@
+{
+  "exercise": "pushup",
+  "checks": [
+    {
+      "id": "pushup_depth",
+      "title": "Push-up depth",
+      "metric": "elbow_angle_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 95,
+      "flag": 120,
+      "message_good": "You lowered well, with your elbows at about {value:.0f}° at the bottom.",
+      "message_issue": "Your elbows only bent to about {value:.0f}° at the bottom.",
+      "why": "Lowering further works your chest, shoulders and triceps through more of their range.",
+      "cue": "Lower your chest until your upper arms are about level with your body. Use an easier variation if needed."
+    },
+    {
+      "id": "pushup_lockout",
+      "title": "Arms straight at the top",
+      "metric": "elbow_angle_top",
+      "views": ["side"],
+      "better": "higher",
+      "good": 155,
+      "flag": 135,
+      "message_good": "You straightened your arms at the top.",
+      "message_issue": "Your elbows stayed bent at about {value:.0f}° at the top.",
+      "why": "Pressing up fully completes each rep.",
+      "cue": "Press up until your arms are straight, without locking them forcefully."
+    },
+    {
+      "id": "pushup_hip_sag",
+      "title": "Hips not sagging",
+      "metric": "hip_sag_max",
+      "views": ["side"],
+      "better": "lower",
+      "good": 12,
+      "flag": 22,
+      "message_good": "Your hips stayed in line and did not sag.",
+      "message_issue": "Your hips sagged about {value:.0f}° below a straight body line.",
+      "why": "Sagging hips can strain the lower back and take work away from your core.",
+      "cue": "Squeeze your glutes and brace your abs so your body moves as one straight line."
+    },
+    {
+      "id": "pushup_hip_pike",
+      "title": "Hips not too high",
+      "metric": "hip_pike_max",
+      "views": ["side"],
+      "better": "lower",
+      "good": 18,
+      "flag": 32,
+      "message_good": "Your hips did not rise too high.",
+      "message_issue": "Your hips rose about {value:.0f}° above a straight body line.",
+      "why": "Raised hips shift work away from your chest and shorten the movement.",
+      "cue": "Lower your hips until your shoulders, hips and ankles form a straight line."
+    },
+    {
+      "id": "pushup_symmetry",
+      "title": "Even left and right",
+      "metric": "elbow_symmetry_bottom",
+      "views": ["front"],
+      "better": "lower",
+      "good": 15,
+      "flag": 30,
+      "message_good": "Both arms bent evenly.",
+      "message_issue": "Your left and right elbows differed by about {value:.0f}° at the bottom.",
+      "why": "Uneven arms can mean one side is doing more of the work.",
+      "cue": "Set your hands an equal distance from your body and lower both sides at the same speed."
+    }
+  ]
+}

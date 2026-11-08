@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "id": "depth_consistency",
+      "title": "Consistent depth",
+      "metric": "depth_spread",
+      "views": [
+        "side"
+      ],
+      "better": "lower",
+      "good": 10,
+      "flag": 20,
+      "min_reps": 3,
+      "message_good": "Your reps reached a similar depth, within about {value:.0f}°.",
+      "message_issue": "Depth varied by about {value:.0f}° between your reps.",
+      "why": "Reaching the same depth each rep shows controlled movement and makes progress easier to track.",
+      "cue": "Pick a depth you can repeat, and slow down slightly so every rep reaches it."
+    },
+    {
+      "id": "tempo_consistency",
+      "title": "Steady tempo",
+      "metric": "tempo_variation",
+      "views": [
+        "side",
+        "front",
+        "oblique"
+      ],
+      "better": "lower",
+      "good": 0.2,
+      "flag": 0.4,
+      "unit": "",
+      "min_reps": 3,
+      "message_good": "Your reps kept a steady pace.",
+      "message_issue": "Your pace changed noticeably from rep to rep.",
+      "why": "A steady pace usually means you are in control rather than rushing or tiring.",
+      "cue": "Count a steady rhythm, such as two seconds down and one second up."
+    }
+  ]
+}

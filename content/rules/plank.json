@@ -1,0 +1,45 @@
+{
+  "exercise": "plank",
+  "checks": [
+    {
+      "id": "plank_hip_sag",
+      "title": "Hips not sagging",
+      "metric": "hip_sag_hold",
+      "views": ["side"],
+      "better": "lower",
+      "good": 10,
+      "flag": 20,
+      "message_good": "Your hips stayed up and did not sag.",
+      "message_issue": "Your hips sagged about {value:.0f}° below a straight body line.",
+      "why": "Sagging hips can strain the lower back and take work away from your core.",
+      "cue": "Tuck your pelvis slightly, squeeze your glutes, and brace as if about to be poked in the stomach."
+    },
+    {
+      "id": "plank_hip_pike",
+      "title": "Hips not too high",
+      "metric": "hip_pike_hold",
+      "views": ["side"],
+      "better": "lower",
+      "good": 12,
+      "flag": 24,
+      "message_good": "Your hips did not rise too high.",
+      "message_issue": "Your hips rose about {value:.0f}° above a straight body line.",
+      "why": "Raised hips make the plank easier by taking load off your core.",
+      "cue": "Lower your hips until your shoulders, hips and ankles form a straight line."
+    },
+    {
+      "id": "plank_shoulder_stack",
+      "title": "Shoulders over support",
+      "metric": "shoulder_stack_hold",
+      "views": ["side"],
+      "better": "lower",
+      "good": 0.35,
+      "flag": 0.7,
+      "unit": " upper-arm lengths",
+      "message_good": "Your shoulders stayed over your elbows or hands.",
+      "message_issue": "Your shoulders sat away from your elbows or hands, off by about {value:.1f} upper-arm lengths.",
+      "why": "Stacking your shoulders over your support lets your arms hold you with less shoulder strain.",
+      "cue": "Place your elbows or hands directly below your shoulders."
+    }
+  ]
+}

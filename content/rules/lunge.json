@@ -1,0 +1,84 @@
+{
+  "exercise": "lunge",
+  "checks": [
+    {
+      "id": "lunge_depth",
+      "title": "Lunge depth",
+      "metric": "front_knee_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 105,
+      "flag": 130,
+      "message_good": "You reached good depth, with your front knee at about {value:.0f}°.",
+      "message_issue": "Your front knee stayed at about {value:.0f}° at the bottom.",
+      "why": "Lowering further trains your legs and glutes through more of their range.",
+      "cue": "Lower your back knee toward the floor, as far as is comfortable."
+    },
+    {
+      "id": "lunge_rear_knee",
+      "title": "Back knee lowering",
+      "metric": "rear_knee_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 125,
+      "flag": 150,
+      "message_good": "Your back knee bent well as you lowered.",
+      "message_issue": "Your back leg stayed fairly straight, at about {value:.0f}°.",
+      "why": "Dropping straight down keeps the load shared and the movement stable.",
+      "cue": "Think about moving straight down, letting your back knee bend toward the floor."
+    },
+    {
+      "id": "lunge_torso",
+      "title": "Torso upright",
+      "metric": "torso_lean_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 25,
+      "flag": 40,
+      "message_good": "Your torso stayed upright.",
+      "message_issue": "Your torso leaned about {value:.0f}° at the bottom.",
+      "why": "An upright torso helps your balance and keeps the work in your legs.",
+      "cue": "Keep your chest lifted and your shoulders stacked over your hips."
+    },
+    {
+      "id": "lunge_front_shin",
+      "title": "Front shin position",
+      "metric": "front_shin_bottom",
+      "views": ["side"],
+      "better": "lower",
+      "good": 28,
+      "flag": 42,
+      "message_good": "Your front knee stayed well balanced over your foot.",
+      "message_issue": "Your front shin tilted about {value:.0f}° at the bottom, which may mean your stride is short.",
+      "why": "A very tilted shin can shift weight onto your toes and make the lunge less stable.",
+      "cue": "Take a slightly longer step and keep your front heel pressing into the floor."
+    },
+    {
+      "id": "lunge_knee_tracking",
+      "title": "Front knee tracking",
+      "metric": "knee_tracking_bottom",
+      "views": ["front"],
+      "better": "lower",
+      "good": 0.08,
+      "flag": 0.16,
+      "unit": " leg lengths",
+      "message_good": "Your front knee stayed in line with your foot.",
+      "message_issue": "Your front knee appeared to drift sideways.",
+      "why": "Keeping your knee in line with your toes helps your hips and legs share the load.",
+      "cue": "Aim your front knee over your second toe as you lower."
+    },
+    {
+      "id": "lunge_pelvis",
+      "title": "Pelvis level",
+      "metric": "pelvis_tilt_bottom",
+      "views": ["front"],
+      "better": "lower",
+      "good": 8,
+      "flag": 15,
+      "message_good": "Your pelvis stayed level.",
+      "message_issue": "Your pelvis tilted about {value:.0f}° at the bottom.",
+      "why": "A level pelvis suggests your hips are keeping you stable.",
+      "cue": "Brace your core and keep both hip bones facing forward and level."
+    }
+  ]
+}
