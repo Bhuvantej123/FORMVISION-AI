@@ -13,3 +13,8 @@ models/
 node_modules/
 dist/
 .env
+
+# Frontend test output
+web/test-results/
+web/playwright-report/
+web/.e2e-data/

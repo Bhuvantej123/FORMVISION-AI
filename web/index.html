@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Film a set with your phone. FORMVISION tracks your joints, counts your reps and tells you what to work on." />
+    <meta name="theme-color" content="#0A1C5E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>FORMVISION AI</title>
+    <script>
+      // Set the theme before first paint, so the page never flashes the wrong one.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("formvision.theme"); } catch (e) {}
+        var prefersLight = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches;
+        document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

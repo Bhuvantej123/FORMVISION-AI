@@ -1,0 +1,76 @@
+/* The design tokens. See design/DESIGN.md for the reasoning. Components never use raw colours. */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0a1c5e;
+  --ground-deep: #071549;
+  --plate: #10277a;
+  --plate-2: #173291;
+  --ink: #f5f7ff;
+  --ink-2: #c9d4f8;
+  --ink-3: #a3b3e8;
+  --line: rgb(245 247 255 / 0.18);
+  --line-strong: rgb(245 247 255 / 0.42);
+  --shadow: 3 9 42;
+  --good: #5fe3c0;
+  --borderline: #ffd666;
+  --issue: #ff8a75;
+  --na: #a9b8ec;
+  --on-accent: #0a1c5e;
+  --lamp: rgb(58 92 214 / 0.55);
+  --sheet-shadow: 0 -30px 90px -30px rgb(3 9 42 / 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ground: #e8edfa;
+  --ground-deep: #d7dff5;
+  --plate: #f8faff;
+  --plate-2: #dee5f8;
+  --ink: #0a1c5e;
+  --ink-2: #33447f;
+  --ink-3: #56659c;
+  --line: rgb(10 28 94 / 0.16);
+  --line-strong: rgb(10 28 94 / 0.42);
+  --shadow: 26 44 112;
+  --good: #00724f;
+  --borderline: #a97b00;
+  --issue: #c4321b;
+  --na: #56659c;
+  --on-accent: #f8faff;
+  --lamp: rgb(255 255 255 / 0.9);
+  --sheet-shadow: 0 -10px 40px -18px rgb(26 44 112 / 0.2);
+}
+
+:root {
+  /* The theatre is the dark room around video. It stays dark in both themes. */
+  --theatre: #050f3a;
+
+  --font-display: "Archivo Variable", "Arial Narrow", sans-serif;
+  --font-body: "Body Digits", "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
+
+  /* The analysis preview: a blue wash over the clip, and the line where it clears. The same in both themes. */
+  --print-wash: #0a2bb0;
+  --print-shade: rgb(10 28 94 / 0.45);
+  --print-edge: #ffffff;
+  /* Behind a video, whatever the clip's shape. */
+  --video-ground: #000000;
+
+  --dur-micro: 140ms;
+  --dur-state: 220ms;
+  --dur-small: 280ms;
+  --dur-section: 560ms;
+  --dur-hero: 1200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-emph: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --radius-sheet: 2.25rem;
+  --radius-stage: 1.5rem;
+  --radius-input: 1rem;
+  --radius-frame: 0.375rem;
+
+  --gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --dock-space: 6.25rem;
+}

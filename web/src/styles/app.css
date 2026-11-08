@@ -1,0 +1,665 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+@import "./tokens.css";
+
+/* Numerals in reading text come from Archivo: Atkinson's slashed zero makes "60" read as "6Ø". */
+@font-face {
+  font-family: "Body Digits";
+  src: url("../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
+/* A laptop screen with little height. Crowded heroes rearrange instead of being cut off. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 760px));
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-plate: var(--plate);
+  --color-plate-2: var(--plate-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-good: var(--good);
+  --color-borderline: var(--borderline);
+  --color-issue: var(--issue);
+  --color-na: var(--na);
+  --color-theatre: var(--theatre);
+  --color-on-accent: var(--on-accent);
+  --color-print-wash: var(--print-wash);
+  --color-print-shade: var(--print-shade);
+  --color-print-edge: var(--print-edge);
+  --color-video: var(--video-ground);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --ease-out: var(--ease-out);
+}
+
+/* ------------------------------------------------------------------ base */
+
+@layer base {
+  html {
+    /* 18px base: this app serves older adults too. All sizes below are in rem. */
+    font-size: 112.5%;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color var(--dur-state) var(--ease-out);
+  }
+
+  /* Film grain, so the flat colour feels printed. Static, tiled and very light. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 0.35rem;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  button, [role="button"], summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ type */
+
+@layer components {
+  .display-xl {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    /* Also limited by height, so a three-line headline fits a short laptop screen. */
+    font-size: clamp(3.2rem, min(10.5vw, 15.5dvh), 10.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+  }
+
+  .display-l {
+    font-family: var(--font-display);
+    font-stretch: 68%;
+    font-weight: 780;
+    font-size: clamp(2.6rem, 6.2vw, 5.75rem);
+    line-height: 1.02;
+  }
+
+  /* For headlines that share a screen with a video or a form. */
+  .display-m {
+    font-family: var(--font-display);
+    font-stretch: 72%;
+    font-weight: 760;
+    font-size: clamp(2.3rem, 3.9vw, 3.9rem);
+    line-height: 1.04;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-stretch: 82%;
+    font-weight: 700;
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    line-height: 1.12;
+  }
+
+  /* A heading inside a titled section. */
+  .title-s {
+    font-family: var(--font-display);
+    font-stretch: 86%;
+    font-weight: 690;
+    font-size: 1.32rem;
+    line-height: 1.16;
+  }
+
+  .subtitle {
+    font-family: var(--font-display);
+    font-stretch: 100%;
+    font-weight: 640;
+    font-size: 1.08rem;
+    line-height: 1.25;
+  }
+
+  .label {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 560;
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-stretch: 88%;
+  }
+
+  .measure {
+    max-width: 62ch;
+  }
+
+  .muted {
+    color: var(--ink-2);
+  }
+
+  .faint {
+    color: var(--ink-3);
+  }
+
+  .gutter {
+    padding-inline: var(--gutter);
+  }
+
+  /* ---------------------------------------------------------------- buttons */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-stretch: 96%;
+    font-weight: 650;
+    font-size: 1rem;
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ink) 86%, var(--ground));
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+  }
+
+  .btn-quiet {
+    border: 1.5px solid var(--line-strong);
+    color: var(--ink);
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+
+  .btn-quiet:disabled {
+    opacity: 0.5;
+  }
+
+  .btn-danger {
+    border: 1.5px solid var(--issue);
+    color: var(--issue);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--issue) 14%, transparent);
+  }
+
+  .btn-small {
+    min-height: 2.5rem;
+    padding: 0.35rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--line-strong);
+    transition: text-decoration-color var(--dur-micro) var(--ease-out);
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A comfortable target around small text, without moving anything around it. */
+  .tap {
+    display: inline-block;
+    padding-block: 0.7rem;
+    margin-block: -0.7rem;
+  }
+
+  /* The same for a disclosure, which must stay a list item to keep its marker. */
+  .tap-row {
+    padding-block: 0.7rem;
+    margin-block: -0.7rem;
+  }
+
+  /* ---------------------------------------------------------------- surfaces */
+
+  /* A sheet slides over the hero as the page scrolls. Real depth, with no scroll effects. */
+  .sheet {
+    position: relative;
+    z-index: 2;
+    flex: 1 0 auto;
+    background: var(--plate);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    box-shadow:
+      var(--sheet-shadow),
+      inset 0 1px 0 color-mix(in oklab, var(--ink) 14%, transparent);
+  }
+
+  .sticky-hero {
+    position: sticky;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.6rem 1rem;
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-input);
+    color: var(--ink);
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+
+  .field:hover {
+    border-color: var(--line-strong);
+  }
+
+  .field:focus-visible {
+    border-color: var(--ink);
+    outline-offset: 1px;
+  }
+
+  .field::placeholder {
+    color: var(--ink-3);
+  }
+
+  /* A pool of light on the plate, where the figure stands. It drifts with the pointer. */
+  .lamp {
+    position: absolute;
+    inset: -6%;
+    pointer-events: none;
+    translate: var(--lamp-shift-x, 0) var(--lamp-shift-y, 0);
+    background: radial-gradient(
+      var(--lamp-w, 58%) var(--lamp-h, 72%) at var(--lamp-x, 74%) var(--lamp-y, 54%),
+      var(--lamp),
+      transparent 72%
+    );
+  }
+
+  /* Hatching always means "no data". */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--na) 55%, transparent) 0 1.5px,
+      transparent 1.5px 6px
+    );
+  }
+
+  /* ---------------------------------------------------------------- exposure frames */
+
+  .frame {
+    border-radius: var(--radius-frame);
+    transition:
+      background-color var(--dur-state) var(--ease-out),
+      border-color var(--dur-state) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+
+  /* ---------------------------------------------------------------- chips and rows */
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-family: var(--font-display);
+    font-stretch: 96%;
+    font-weight: 580;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out);
+  }
+
+  .chip:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .chip[aria-pressed="true"],
+  .chip[aria-selected="true"],
+  .chip[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--ground);
+  }
+
+  /* For controls that sit together: only one thing in a row should shout. */
+  .chip-soft[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--ink) 17%, transparent);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  /* The stage leaves room for its controls and timeline on one screen. */
+  .stage-box {
+    --stage-h: max(17rem, calc(100dvh - 23rem));
+  }
+
+  @media (max-width: 1023px) {
+    .stage-box {
+      --stage-h: 60dvh;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .stage-box {
+      --stage-h: max(13rem, calc(100dvh - 17rem));
+    }
+
+    .stage-controls .chip {
+      padding-inline: 0.7rem;
+    }
+  }
+
+  /* A large answer row. Choosing it fills it with ink, wiping in from the left. */
+  .answer {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-align: left;
+    padding: 0.95rem 1.25rem;
+    border-radius: 1.1rem;
+    border: 1.5px solid var(--line);
+    transition:
+      border-color var(--dur-micro) var(--ease-out),
+      color var(--dur-state) var(--ease-out);
+  }
+
+  .answer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-small) var(--ease-out);
+  }
+
+  .answer:hover {
+    border-color: var(--line-strong);
+  }
+
+  .answer[aria-checked="true"] {
+    border-color: var(--ink);
+    color: var(--ground);
+  }
+
+  .answer[aria-checked="true"]::before {
+    transform: scaleX(1);
+  }
+
+  .answer > * {
+    position: relative;
+  }
+
+  /* ---------------------------------------------------------------- glyph */
+
+  .glyph-line {
+    opacity: var(--rest);
+    transition: opacity var(--dur-state) var(--ease-out);
+    transition-delay: calc(var(--i) * 28ms);
+  }
+
+  .group:hover .glyph-line,
+  .group:focus-visible .glyph-line {
+    opacity: 1;
+  }
+
+  /* ---------------------------------------------------------------- loading */
+
+  .developing {
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--ink) 10%, transparent);
+    animation: developing 1.6s var(--ease-out) infinite alternate;
+  }
+}
+
+/* ------------------------------------------------------------------ the headline moment */
+
+/* A headline arrives once as ghost exposures that converge into the final line. */
+@keyframes strobe-in {
+  0% {
+    opacity: 0;
+    transform: translateY(0.16em);
+    text-shadow:
+      0 0.1em 0 color-mix(in oklab, currentColor 34%, transparent),
+      0 0.2em 0 color-mix(in oklab, currentColor 20%, transparent),
+      0 0.3em 0 color-mix(in oklab, currentColor 10%, transparent);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+.strobe-line {
+  display: block;
+  animation: strobe-in var(--dur-hero) var(--ease-out) both;
+  animation-delay: calc(var(--line, 0) * 90ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise-in var(--dur-section) var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Choosing another day swaps the session with a short move, so the change is easy to see. */
+.day-swap {
+  animation: rise-in var(--dur-small) var(--ease-out) both;
+}
+
+/* Bars are exposed from the floor up, one after another, when the chart first appears. */
+@keyframes expose {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.expose {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: expose var(--dur-section) var(--ease-emph) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes developing {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Arriving at a replay: the room goes dark, then the picture comes up. */
+@keyframes lights-down {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.lights-down {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--theatre);
+  animation: lights-down 1100ms var(--ease-in) 120ms both;
+}
+
+/* ------------------------------------------------------------------ route changes */
+
+::view-transition-old(root) {
+  animation: vt-out var(--dur-micro) var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in var(--dur-small) var(--ease-out) both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* The theme flip is a wipe from the button, so the print appears to turn over. */
+.theme-flipping::view-transition-old(root) {
+  animation: none;
+}
+
+.theme-flipping::view-transition-new(root) {
+  animation: none;
+}
+
+/* Disclosures open smoothly where the browser can animate to the height of their content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      overflow-clip-margin: 0.5rem;
+      transition:
+        height var(--dur-state) var(--ease-out),
+        content-visibility var(--dur-state) allow-discrete;
+    }
+
+    details[open]::details-content {
+      height: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

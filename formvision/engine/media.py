@@ -61,7 +61,7 @@ def normalise_video(
     try:
         container = av.open(str(src))
     except (av.error.FFmpegError, OSError) as exc:
-        raise MediaError(f"This file could not be opened as a video: {src.name}") from exc
+        raise MediaError("This file could not be opened as a video.") from exc
 
     with container:
         if not container.streams.video:
@@ -151,7 +151,7 @@ def load_image(path: str | Path, *, max_long_edge: int = 1280) -> np.ndarray:
         with Image.open(path) as image:
             rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
     except (UnidentifiedImageError, OSError) as exc:
-        raise MediaError(f"This file could not be opened as an image: {path.name}") from exc
+        raise MediaError("This file could not be opened as an image.") from exc
     height, width = rgb.shape[:2]
     if max(width, height) > max_long_edge:
         rgb = cv2.resize(rgb, _fit_size(width, height, max_long_edge), interpolation=cv2.INTER_AREA)

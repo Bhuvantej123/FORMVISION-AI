@@ -591,6 +591,65 @@ def test_oversized_upload_is_refused(tmp_path):
     application.extensions["jobs"].shutdown()
 
 
+# ------------------------------------------------------------ serving the frontend
+
+
+@pytest.fixture
+def site(tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>app</title>", encoding="utf-8")
+    (dist / "assets" / "app-abc123.js").write_text("console.log(1)", encoding="utf-8")
+    (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("private", encoding="utf-8")
+    application = make_app(tmp_path, WEB_DIST=str(dist))
+    yield application.test_client()
+    application.extensions["jobs"].shutdown()
+
+
+def test_app_routes_get_the_page_and_assets_are_served(site):
+    for path in ("/", "/plan", "/check/jobs/abc/result"):
+        response = site.get(path)
+        assert response.status_code == 200 and b"<title>app</title>" in response.data, path
+        assert response.headers["Cache-Control"] == "no-cache"
+    asset = site.get("/assets/app-abc123.js")
+    assert asset.status_code == 200 and "max-age=31536000" in asset.headers["Cache-Control"]
+    assert site.get("/favicon.svg").status_code == 200
+
+
+def test_missing_assets_are_not_answered_with_the_page(site):
+    assert site.get("/assets/gone.js").status_code == 404
+    assert site.get("/missing.png").status_code == 404
+
+
+def test_api_errors_stay_json_with_the_frontend_present(site):
+    assert_error(site.get(f"{BASE}/nothing-here"), 404, "not_found")
+    assert_error(site.get("/api"), 404, "not_found")
+    assert site.get(f"{BASE}/health").status_code == 200
+
+
+def test_files_outside_the_build_cannot_be_reached(site):
+    for path in ("/../secret.txt", "/assets/../../secret.txt", "/%2e%2e/secret.txt"):
+        response = site.get(path)
+        assert b"private" not in response.data, path
+
+
+def test_clear_message_when_the_frontend_is_not_built(tmp_path):
+    application = make_app(tmp_path, WEB_DIST=str(tmp_path / "nothing"))
+    assert_error(application.test_client().get("/"), 404, "frontend_not_built")
+    application.extensions["jobs"].shutdown()
+
+
+def test_committed_openapi_matches_the_code():
+    """The frontend's types are generated from web/openapi.json, so it must not drift from the API."""
+    import json
+
+    from api.docs import openapi_document
+
+    committed = json.loads((Path(__file__).resolve().parents[1] / "web" / "openapi.json").read_text(encoding="utf-8"))
+    assert committed == json.loads(json.dumps(openapi_document())), "Run `npm run gen:api` in the web folder."
+
+
 # ------------------------------------------------------------ documentation and independence
 
 

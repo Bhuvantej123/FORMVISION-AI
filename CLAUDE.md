@@ -6,10 +6,10 @@ Sole developer: Bhuvan Tej. Guide: Dr Srividya G. **Hard deadline: 25 Nov 2026.*
 
 ## Current status
 
-- **Stage 1 built, Flask API built.** Done: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool, filming guide, and the HTTP API with background analysis jobs.
-- **Next:** React frontend, once the developer approves starting it. Separately, tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`).
-- **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank only on hold phases inside a push-up clip.
-- **Not validated yet:** whether any check catches real form faults, front-view checks, and lunge on clean footage. All of this needs the filmed clips.
+- **Stage 1, Flask API and React frontend built.** Done: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool, filming guide, the HTTP API with background analysis jobs, and the full React app served by Flask.
+- **Next:** tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`). Then user testing (SUS), a real phone over `--lan`, and the report. Streamlit stays until the developer approves removing it.
+- **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank only on hold phases inside a push-up clip. In Edge, the skeleton matches the frame the browser actually presents.
+- **Not validated yet:** whether any check catches real form faults, front-view checks, lunge on clean footage, a real phone (only emulated so far), and real users. Most of this needs the filmed clips.
 - All thresholds in `content/rules/` are provisional until tuned on labelled clips. Library text and `content/plan_rules.json` are unreviewed: they need checking by the guide or a qualified trainer.
 
 Update this section at each milestone. Keep this file short.
@@ -19,8 +19,8 @@ Update this section at each milestone. Keep this file short.
 Do not reopen these or re-analyse the deadline, team size or feasibility.
 
 - **Two-stage frontend.** Stage 1: Streamlit as a temporary test interface; do not polish it. Stage 2: React + TypeScript + Vite + Tailwind (custom design system) + Flask API, replacing Streamlit once the core is stable.
-- **Core independence.** `formvision/` must never import Streamlit, Flask or any UI code. The React app reuses the same core without rewriting it.
-- **Stack.** Python, MediaPipe Pose Landmarker (Tasks API, `full` model by default), OpenCV, PyAV, NumPy, SciPy, Pydantic, SQLite. JSON for curated content. In Stage 2: TanStack Query, React Router, custom SVG charts with `d3-scale` and `d3-shape`, Waitress.
+- **Core independence.** `formvision/` must never import Streamlit, Flask or any UI code. The React app reuses the same core without rewriting it. All business logic stays in Python.
+- **Stack.** Python, MediaPipe Pose Landmarker (Tasks API, `full` model by default), OpenCV, PyAV, NumPy, SciPy, Pydantic, SQLite. JSON for curated content. In Stage 2: TanStack Query, React Router, custom SVG charts with `d3-scale` and `d3-shape`, `motion`, Waitress. TypeScript stays on 5.9.3, because `openapi-typescript` breaks on 7.
 - **Exercises with form analysis:** squat, push-up, plank, lunge. Hinge and row are library-only. Validate each one rather than assuming.
 - **Design skills:** `frontend-design`, `design-first-ui-prompting`, `animation-systems`, `workflow-score-to-target`.
 
@@ -77,8 +77,14 @@ api/
   jobs.py           One background worker. Owns temporary media and its deletion
   schemas.py        HTTP-only shapes. Core models are reused directly
   routes/           system, library, profiles, training, analysis. Thin, with no business logic
-web/                Planned for Stage 2
-scripts/            Downloads, Phase 0 check, review_clip.py, evaluate_clips.py
+web/
+  design/           DESIGN.md (the visual system), SCREENS.md (screen specs), SCORECARD.md (latest design review)
+  openapi.json      Exported by scripts/export_openapi.py; a test fails if it drifts from the code
+  src/api/          Generated schema.d.ts (never hand-edit), client, hooks, upload
+  src/design/       Motion field, glyphs, status marks, week strip, hero, states
+  src/features/     One folder per area. results/replay/ holds the synced stage, overlay and timeline
+  e2e/              Playwright against the real API and pose model: journey, sync, honest-states, review
+scripts/            Downloads, Phase 0 check, review_clip.py, evaluate_clips.py, export_openapi.py, export_motion_assets.py
 tests/              test_engine_logic, test_engine_footage, test_trainer, test_store, test_evaluation, test_streamlit_page, test_api, test_api_integration
 ```
 
@@ -88,7 +94,9 @@ tests/              test_engine_logic, test_engine_footage, test_trainer, test_s
 
 **To add an exercise:** write `engine/exercises/<id>.py`, add `content/rules/<id>.json`, register it in `exercises/__init__.py`. The pipeline does not change.
 
-**Setup:** `python -m venv .venv`, `pip install -e ".[ui,api,dev]"`, `python scripts/download_models.py`. Run with `python -m api` (add `--lan` for a phone on the same Wi-Fi), `streamlit run ui/streamlit_app.py`, or `formvision clip.mp4 --exercise squat`.
+**Replay sync:** the overlay is driven by `requestVideoFrameCallback`'s `mediaTime`, outside React. Each upload becomes one H.264 copy that is both analysed and played, so frame numbers match by construction.
+
+**Setup:** `python -m venv .venv`, `pip install -e ".[ui,api,dev]"`, `python scripts/download_models.py`, then in `web/`: `npm ci`, `npm run build`. Run with `python -m api` (serves the built app; add `--lan` for a phone on the same Wi-Fi), or `npm run dev` in `web/` beside it for development. Also `streamlit run ui/streamlit_app.py` and `formvision clip.mp4 --exercise squat`. After changing an API shape: `python scripts/export_openapi.py`, then `npm run gen:api`.
 
 ## Coding conventions
 
@@ -112,6 +120,7 @@ tests/              test_engine_logic, test_engine_footage, test_trainer, test_s
 
 ## Testing and quality
 
+- Frontend, in `web/`: `npx tsc --noEmit`, `npx vitest run`, and `npx playwright test` at checkpoints. It builds nothing itself, so run `npx vite build` first. It uses installed Edge, because Playwright's Chromium can't play H.264, and takes about 13 minutes.
 - Run `pytest tests/test_engine_logic.py` for logic changes, and the footage tests only at checkpoints, since they take over a minute. Rep counts in footage tests must be confirmed by eye first. `scripts/review_clip.py` makes the images for this.
 - Synthetic tests prove logic, not the pose model's accuracy. Do not report them as accuracy.
 - **Plan safety tests must always pass:** a flagged limitation never gets an exercise tagged against it; seniors get no high-impact moves; teens get no heavy loads and always see the supervision notice; warm-up and cool-down are always present; jumping stays short and only on non-strength days. They run across about 15,000 profile combinations.
@@ -122,12 +131,13 @@ tests/              test_engine_logic, test_engine_footage, test_trainer, test_s
 ## UI and UX (Stage 2)
 
 - A premium fitness-tech product, not a generic admin dashboard. Derive the look from the subject (joints, angles, movement). Avoid near-black with neon accents, identical rounded cards, gradient washes, all-caps eyebrows and decorative 01/02/03 markers.
+- **The visual system is "the motion plate": read `web/design/DESIGN.md` before changing the UI.** Colour appears only for the four finding states, each with its own shape, and hatching always means no data.
 - Spend boldness on the results "form replay": video, skeleton overlay on canvas, angle readout and rep timeline in sync. `AnalysisResult.pose_track` already supplies the overlay data.
 - The app serves seniors too: comfortable type size, strong contrast, large targets. Usable at phone width, visible keyboard focus, AA contrast, reduced motion respected.
 - Design loading, empty, error and "couldn't assess" states. Works offline: no CDN fonts or scripts.
 - Show only real data. No generated exercise images, which could show wrong form. Say "possible issue", never a diagnosis.
 
-**Design skills, used sparingly:** `/frontend-design` once for direction; `/animation-systems` once for motion tokens; `/design-first-ui-prompting` only for the results, onboarding and plan screens; `/workflow-score-to-target` for one review round near the end. `frontend-design` decides whether something moves; `animation-systems` supplies how. Meng To's three skills are not yet installed: copy only their `SKILL.md` (and `templates/` for the scoring skill) from `MengTo/Skills` into `.claude/skills/`, set `disable-model-invocation: true`, and keep the MIT licence beside them.
+**Design skills, used sparingly:** `frontend-design` for direction; `animation-systems` for motion tokens; `design-first-ui-prompting` only for major screens; `workflow-score-to-target` for controlled review rounds, recording results in `web/design/SCORECARD.md`. `frontend-design` decides whether something moves; `animation-systems` supplies how. Meng To's three skills are installed unchanged in `.claude/skills/`, with the MIT licence and source commit beside them. They deliberately omit `disable-model-invocation`, so they can be used during the work, as the developer asked.
 
 ## Efficient workflow
 

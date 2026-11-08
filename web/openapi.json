@@ -1,0 +1,4116 @@
+{
+ "components": {
+  "schemas": {
+   "AcceptProgression": {
+    "additionalProperties": false,
+    "properties": {
+     "exercise_id": {
+      "title": "Exercise Id",
+      "type": "string"
+     },
+     "next_exercise_id": {
+      "title": "Next Exercise Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercise_id",
+     "next_exercise_id"
+    ],
+    "title": "AcceptProgression",
+    "type": "object"
+   },
+   "AnalysableExercise": {
+    "properties": {
+     "camera_guide": {
+      "title": "Camera Guide",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "reps",
+       "hold"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "views": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Views",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "mode",
+     "views",
+     "camera_guide"
+    ],
+    "title": "AnalysableExercise",
+    "type": "object"
+   },
+   "AnalysisCatalog": {
+    "properties": {
+     "disclaimer": {
+      "title": "Disclaimer",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/AnalysableExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "max_duration_s": {
+      "title": "Max Duration S",
+      "type": "number"
+     },
+     "max_upload_mb": {
+      "title": "Max Upload Mb",
+      "type": "integer"
+     },
+     "not_measurable": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Not Measurable",
+      "type": "array"
+     },
+     "photo_types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Photo Types",
+      "type": "array"
+     },
+     "video_types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Video Types",
+      "type": "array"
+     }
+    },
+    "required": [
+     "exercises",
+     "not_measurable",
+     "video_types",
+     "photo_types",
+     "max_upload_mb",
+     "max_duration_s",
+     "disclaimer"
+    ],
+    "title": "AnalysisCatalog",
+    "type": "object"
+   },
+   "AnalysisResult": {
+    "properties": {
+     "checks": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+     },
+     "consistency": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConsistencyInfo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "disclaimer": {
+      "default": "General fitness and technique guidance only, not a substitute for a qualified trainer or medical professional. If you have a health condition, injury or concern, consult a doctor first. Minors should exercise under adult supervision.",
+      "title": "Disclaimer",
+      "type": "string"
+     },
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "exercise_name": {
+      "title": "Exercise Name",
+      "type": "string"
+     },
+     "guidance": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Guidance",
+      "type": "array"
+     },
+     "hold": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HoldInfo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "media_type": {
+      "enum": [
+       "video",
+       "photo"
+      ],
+      "title": "Media Type",
+      "type": "string"
+     },
+     "photo_phase": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Photo Phase"
+     },
+     "pose_model": {
+      "default": "",
+      "title": "Pose Model",
+      "type": "string"
+     },
+     "pose_track": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PoseTrack"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "quality": {
+      "$ref": "#/components/schemas/QualityInfo"
+     },
+     "reasons": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "rep_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rep Count"
+     },
+     "rep_count_confidence": {
+      "anyOf": [
+       {
+        "enum": [
+         "high",
+         "medium",
+         "low",
+         "none"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rep Count Confidence"
+     },
+     "reps": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/RepInfo"
+      },
+      "title": "Reps",
+      "type": "array"
+     },
+     "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+     },
+     "series": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeriesData"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "side": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Side"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "could_not_assess",
+       "unsupported_movement"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "thresholds_status": {
+      "default": "provisional",
+      "enum": [
+       "provisional",
+       "calibrated"
+      ],
+      "title": "Thresholds Status",
+      "type": "string"
+     },
+     "top_feedback": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Top Feedback",
+      "type": "array"
+     },
+     "view": {
+      "$ref": "#/components/schemas/ViewInfo"
+     }
+    },
+    "required": [
+     "exercise",
+     "exercise_name",
+     "media_type",
+     "status",
+     "view",
+     "quality"
+    ],
+    "title": "AnalysisResult",
+    "type": "object"
+   },
+   "CheckResult": {
+    "properties": {
+     "cue": {
+      "default": "",
+      "title": "Cue",
+      "type": "string"
+     },
+     "evidence_ms": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Evidence Ms"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "message": {
+      "default": "",
+      "title": "Message",
+      "type": "string"
+     },
+     "reps_assessed": {
+      "default": 0,
+      "title": "Reps Assessed",
+      "type": "integer"
+     },
+     "reps_flagged": {
+      "default": 0,
+      "title": "Reps Flagged",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "good",
+       "borderline",
+       "possible_issue",
+       "could_not_assess"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "unit": {
+      "default": "",
+      "title": "Unit",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Value"
+     },
+     "why": {
+      "default": "",
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "status"
+    ],
+    "title": "CheckResult",
+    "type": "object"
+   },
+   "ConsistencyInfo": {
+    "properties": {
+     "depth_fade": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Depth Fade"
+     },
+     "depth_spread": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Depth Spread"
+     },
+     "reps_compared": {
+      "title": "Reps Compared",
+      "type": "integer"
+     },
+     "tempo_variation": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Tempo Variation"
+     }
+    },
+    "required": [
+     "reps_compared"
+    ],
+    "title": "ConsistencyInfo",
+    "type": "object"
+   },
+   "ErrorEnvelope": {
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorItem"
+     }
+    },
+    "required": [
+     "error"
+    ],
+    "title": "ErrorEnvelope",
+    "type": "object"
+   },
+   "ErrorItem": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "details": {
+      "default": [],
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Details",
+      "type": "array"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "ErrorItem",
+    "type": "object"
+   },
+   "ExerciseOut": {
+    "properties": {
+     "avoid_if": {
+      "default": [],
+      "items": {
+       "enum": [
+        "knee",
+        "lower_back",
+        "shoulder",
+        "wrist",
+        "balance",
+        "other"
+       ],
+       "type": "string"
+      },
+      "title": "Avoid If",
+      "type": "array"
+     },
+     "breathing": {
+      "minLength": 1,
+      "title": "Breathing",
+      "type": "string"
+     },
+     "category": {
+      "enum": [
+       "strength",
+       "cardio",
+       "flexibility",
+       "balance"
+      ],
+      "title": "Category",
+      "type": "string"
+     },
+     "common_mistakes": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Common Mistakes",
+      "type": "array"
+     },
+     "difficulty": {
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Difficulty",
+      "type": "integer"
+     },
+     "dose": {
+      "enum": [
+       "reps",
+       "hold",
+       "time"
+      ],
+      "title": "Dose",
+      "type": "string"
+     },
+     "easier": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Easier"
+     },
+     "equipment": {
+      "enum": [
+       "none",
+       "home",
+       "gym"
+      ],
+      "title": "Equipment",
+      "type": "string"
+     },
+     "form_check": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Form Check"
+     },
+     "harder": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Harder"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "impact": {
+      "enum": [
+       "low",
+       "moderate",
+       "high"
+      ],
+      "title": "Impact",
+      "type": "string"
+     },
+     "load": {
+      "enum": [
+       "bodyweight",
+       "external"
+      ],
+      "title": "Load",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "not_for_ages": {
+      "default": [],
+      "items": {
+       "enum": [
+        "teen",
+        "young_adult",
+        "adult",
+        "senior"
+       ],
+       "type": "string"
+      },
+      "title": "Not For Ages",
+      "type": "array"
+     },
+     "pattern": {
+      "enum": [
+       "squat",
+       "hinge",
+       "push",
+       "pull",
+       "lunge",
+       "core",
+       "cardio",
+       "balance",
+       "mobility"
+      ],
+      "title": "Pattern",
+      "type": "string"
+     },
+     "per_side": {
+      "default": false,
+      "title": "Per Side",
+      "type": "boolean"
+     },
+     "safety_tips": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Safety Tips",
+      "type": "array"
+     },
+     "starting_position": {
+      "minLength": 1,
+      "title": "Starting Position",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 2,
+      "title": "Steps",
+      "type": "array"
+     },
+     "suitable": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Suitable"
+     },
+     "target_muscles": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Target Muscles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "category",
+     "pattern",
+     "difficulty",
+     "equipment",
+     "impact",
+     "load",
+     "dose",
+     "target_muscles",
+     "starting_position",
+     "steps",
+     "breathing",
+     "common_mistakes",
+     "safety_tips"
+    ],
+    "title": "ExerciseOut",
+    "type": "object"
+   },
+   "ExercisePoint": {
+    "properties": {
+     "best_set": {
+      "title": "Best Set",
+      "type": "number"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "effort": {
+      "title": "Effort",
+      "type": "string"
+     },
+     "pain": {
+      "title": "Pain",
+      "type": "boolean"
+     },
+     "total": {
+      "title": "Total",
+      "type": "number"
+     }
+    },
+    "required": [
+     "day",
+     "best_set",
+     "total",
+     "effort",
+     "pain"
+    ],
+    "title": "ExercisePoint",
+    "type": "object"
+   },
+   "ExerciseTrend": {
+    "properties": {
+     "best_set": {
+      "title": "Best Set",
+      "type": "number"
+     },
+     "exercise_id": {
+      "title": "Exercise Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/ExercisePoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "sessions": {
+      "title": "Sessions",
+      "type": "integer"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercise_id",
+     "name",
+     "unit",
+     "sessions",
+     "best_set",
+     "points"
+    ],
+    "title": "ExerciseTrend",
+    "type": "object"
+   },
+   "FormPoint": {
+    "properties": {
+     "checks_assessed": {
+      "title": "Checks Assessed",
+      "type": "integer"
+     },
+     "checks_borderline": {
+      "title": "Checks Borderline",
+      "type": "integer"
+     },
+     "checks_flagged": {
+      "title": "Checks Flagged",
+      "type": "integer"
+     },
+     "checks_good": {
+      "title": "Checks Good",
+      "type": "integer"
+     },
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "good_form_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Good Form Seconds"
+     },
+     "hold_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Hold Seconds"
+     },
+     "mean_rom_deg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Mean Rom Deg"
+     },
+     "rep_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rep Count"
+     }
+    },
+    "required": [
+     "day",
+     "checks_assessed",
+     "checks_good",
+     "checks_borderline",
+     "checks_flagged"
+    ],
+    "title": "FormPoint",
+    "type": "object"
+   },
+   "FormTrend": {
+    "description": "Only analyses of the same exercise from the same camera view are comparable.",
+    "properties": {
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "media_type": {
+      "title": "Media Type",
+      "type": "string"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/FormPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "view": {
+      "title": "View",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercise",
+     "view",
+     "media_type",
+     "points"
+    ],
+    "title": "FormTrend",
+    "type": "object"
+   },
+   "GuidelineCheck": {
+    "description": "Compares this plan with WHO guidance, using only what the plan itself contains.",
+    "properties": {
+     "guideline": {
+      "title": "Guideline",
+      "type": "string"
+     },
+     "notes": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "planned_aerobic_minutes": {
+      "title": "Planned Aerobic Minutes",
+      "type": "integer"
+     },
+     "planned_balance_days": {
+      "title": "Planned Balance Days",
+      "type": "integer"
+     },
+     "planned_strength_days": {
+      "title": "Planned Strength Days",
+      "type": "integer"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "target_aerobic_minutes": {
+      "title": "Target Aerobic Minutes",
+      "type": "integer"
+     },
+     "target_balance_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Target Balance Days"
+     },
+     "target_strength_days": {
+      "title": "Target Strength Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "source",
+     "guideline",
+     "planned_aerobic_minutes",
+     "target_aerobic_minutes",
+     "planned_strength_days",
+     "target_strength_days",
+     "planned_balance_days"
+    ],
+    "title": "GuidelineCheck",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "database_available": {
+      "title": "Database Available",
+      "type": "boolean"
+     },
+     "jobs_pending": {
+      "title": "Jobs Pending",
+      "type": "integer"
+     },
+     "pose_model_available": {
+      "title": "Pose Model Available",
+      "type": "boolean"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "degraded"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "pose_model_available",
+     "database_available",
+     "jobs_pending",
+     "version"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "HoldInfo": {
+    "properties": {
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "end_ms": {
+      "title": "End Ms",
+      "type": "integer"
+     },
+     "good_form_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Good Form S"
+     },
+     "start_ms": {
+      "title": "Start Ms",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "start_ms",
+     "end_ms",
+     "duration_s"
+    ],
+    "title": "HoldInfo",
+    "type": "object"
+   },
+   "JobError": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "JobError",
+    "type": "object"
+   },
+   "JobOut": {
+    "properties": {
+     "analysis_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Analysis Id"
+     },
+     "analysis_status": {
+      "anyOf": [
+       {
+        "enum": [
+         "ok",
+         "could_not_assess",
+         "unsupported_movement"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Analysis Status"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/JobError"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Expires At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "media_type": {
+      "enum": [
+       "video",
+       "photo"
+      ],
+      "title": "Media Type",
+      "type": "string"
+     },
+     "media_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Media Url"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Profile Id"
+     },
+     "progress": {
+      "title": "Progress",
+      "type": "number"
+     },
+     "result_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Result Url"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "completed",
+       "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "stage",
+     "progress",
+     "exercise",
+     "media_type"
+    ],
+    "title": "JobOut",
+    "type": "object"
+   },
+   "Option": {
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "label"
+    ],
+    "title": "Option",
+    "type": "object"
+   },
+   "PageMeta": {
+    "properties": {
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "title": "Offset",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "total",
+     "limit",
+     "offset"
+    ],
+    "title": "PageMeta",
+    "type": "object"
+   },
+   "Plan": {
+    "properties": {
+     "guideline": {
+      "$ref": "#/components/schemas/GuidelineCheck"
+     },
+     "notices": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notices",
+      "type": "array"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/Profile"
+     },
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/Session"
+      },
+      "title": "Sessions",
+      "type": "array"
+     },
+     "unfilled": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Unfilled",
+      "type": "array"
+     }
+    },
+    "required": [
+     "profile",
+     "sessions",
+     "notices",
+     "guideline"
+    ],
+    "title": "Plan",
+    "type": "object"
+   },
+   "PlanItem": {
+    "properties": {
+     "effort": {
+      "default": "",
+      "title": "Effort",
+      "type": "string"
+     },
+     "estimated_s": {
+      "title": "Estimated S",
+      "type": "integer"
+     },
+     "exercise_id": {
+      "title": "Exercise Id",
+      "type": "string"
+     },
+     "form_check": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Form Check"
+     },
+     "high": {
+      "title": "High",
+      "type": "integer"
+     },
+     "load_guidance": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Load Guidance"
+     },
+     "low": {
+      "title": "Low",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pattern": {
+      "enum": [
+       "squat",
+       "hinge",
+       "push",
+       "pull",
+       "lunge",
+       "core",
+       "cardio",
+       "balance",
+       "mobility"
+      ],
+      "title": "Pattern",
+      "type": "string"
+     },
+     "per_side": {
+      "default": false,
+      "title": "Per Side",
+      "type": "boolean"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "rest_s": {
+      "title": "Rest S",
+      "type": "integer"
+     },
+     "sets": {
+      "title": "Sets",
+      "type": "integer"
+     },
+     "unit": {
+      "enum": [
+       "reps",
+       "seconds"
+      ],
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercise_id",
+     "name",
+     "pattern",
+     "sets",
+     "low",
+     "high",
+     "unit",
+     "rest_s",
+     "reason",
+     "estimated_s"
+    ],
+    "title": "PlanItem",
+    "type": "object"
+   },
+   "PlanOut": {
+    "properties": {
+     "plan": {
+      "$ref": "#/components/schemas/Plan"
+     },
+     "up_to_date": {
+      "title": "Up To Date",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "plan",
+     "up_to_date"
+    ],
+    "title": "PlanOut",
+    "type": "object"
+   },
+   "PoseTrack": {
+    "description": "Everything a client needs to draw the skeleton over the standard video copy.",
+    "properties": {
+     "edges": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "fps": {
+      "title": "Fps",
+      "type": "number"
+     },
+     "frames": {
+      "items": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Frames",
+      "type": "array"
+     }
+    },
+    "required": [
+     "edges",
+     "fps",
+     "frames"
+    ],
+    "title": "PoseTrack",
+    "type": "object"
+   },
+   "Profile": {
+    "properties": {
+     "acknowledged_disclaimer": {
+      "default": false,
+      "title": "Acknowledged Disclaimer",
+      "type": "boolean"
+     },
+     "adult_supervision_confirmed": {
+      "default": false,
+      "title": "Adult Supervision Confirmed",
+      "type": "boolean"
+     },
+     "age_group": {
+      "enum": [
+       "teen",
+       "young_adult",
+       "adult",
+       "senior"
+      ],
+      "title": "Age Group",
+      "type": "string"
+     },
+     "days_per_week": {
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Days Per Week",
+      "type": "integer"
+     },
+     "equipment": {
+      "enum": [
+       "none",
+       "home",
+       "gym"
+      ],
+      "title": "Equipment",
+      "type": "string"
+     },
+     "goal": {
+      "enum": [
+       "general_fitness",
+       "strength",
+       "weight_management",
+       "flexibility",
+       "mobility"
+      ],
+      "title": "Goal",
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "beginner",
+       "intermediate",
+       "advanced",
+       "veteran"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "limitations": {
+      "default": [],
+      "items": {
+       "enum": [
+        "knee",
+        "lower_back",
+        "shoulder",
+        "wrist",
+        "balance",
+        "other"
+       ],
+       "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+     },
+     "minutes_per_session": {
+      "maximum": 120,
+      "minimum": 10,
+      "title": "Minutes Per Session",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "age_group",
+     "level",
+     "goal",
+     "equipment",
+     "days_per_week",
+     "minutes_per_session"
+    ],
+    "title": "Profile",
+    "type": "object"
+   },
+   "ProfileCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "acknowledged_disclaimer": {
+      "default": false,
+      "title": "Acknowledged Disclaimer",
+      "type": "boolean"
+     },
+     "adult_supervision_confirmed": {
+      "default": false,
+      "title": "Adult Supervision Confirmed",
+      "type": "boolean"
+     },
+     "age_group": {
+      "enum": [
+       "teen",
+       "young_adult",
+       "adult",
+       "senior"
+      ],
+      "title": "Age Group",
+      "type": "string"
+     },
+     "days_per_week": {
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Days Per Week",
+      "type": "integer"
+     },
+     "equipment": {
+      "enum": [
+       "none",
+       "home",
+       "gym"
+      ],
+      "title": "Equipment",
+      "type": "string"
+     },
+     "goal": {
+      "enum": [
+       "general_fitness",
+       "strength",
+       "weight_management",
+       "flexibility",
+       "mobility"
+      ],
+      "title": "Goal",
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "beginner",
+       "intermediate",
+       "advanced",
+       "veteran"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "limitations": {
+      "default": [],
+      "items": {
+       "enum": [
+        "knee",
+        "lower_back",
+        "shoulder",
+        "wrist",
+        "balance",
+        "other"
+       ],
+       "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+     },
+     "minutes_per_session": {
+      "maximum": 120,
+      "minimum": 10,
+      "title": "Minutes Per Session",
+      "type": "integer"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "age_group",
+     "level",
+     "goal",
+     "equipment",
+     "days_per_week",
+     "minutes_per_session",
+     "name"
+    ],
+    "title": "ProfileCreate",
+    "type": "object"
+   },
+   "ProfileOptions": {
+    "description": "Everything a client needs to build the profile form, from the same source as validation.",
+    "properties": {
+     "age_groups": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "title": "Age Groups",
+      "type": "array"
+     },
+     "days_per_week": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "title": "Days Per Week",
+      "type": "array"
+     },
+     "disclaimer": {
+      "title": "Disclaimer",
+      "type": "string"
+     },
+     "equipment": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "title": "Equipment",
+      "type": "array"
+     },
+     "goals": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "title": "Goals",
+      "type": "array"
+     },
+     "levels": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "title": "Levels",
+      "type": "array"
+     },
+     "limitations": {
+      "items": {
+       "$ref": "#/components/schemas/Option"
+      },
+      "title": "Limitations",
+      "type": "array"
+     },
+     "minutes_per_session": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "title": "Minutes Per Session",
+      "type": "array"
+     }
+    },
+    "required": [
+     "age_groups",
+     "levels",
+     "goals",
+     "equipment",
+     "limitations",
+     "days_per_week",
+     "minutes_per_session",
+     "disclaimer"
+    ],
+    "title": "ProfileOptions",
+    "type": "object"
+   },
+   "ProfileOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/Profile"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "profile"
+    ],
+    "title": "ProfileOut",
+    "type": "object"
+   },
+   "ProgressSummary": {
+    "properties": {
+     "analyses_not_assessed": {
+      "title": "Analyses Not Assessed",
+      "type": "integer"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/ExerciseTrend"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "form": {
+      "items": {
+       "$ref": "#/components/schemas/FormTrend"
+      },
+      "title": "Form",
+      "type": "array"
+     },
+     "has_data": {
+      "title": "Has Data",
+      "type": "boolean"
+     },
+     "planned_days_per_week": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Planned Days Per Week"
+     },
+     "total_workouts": {
+      "title": "Total Workouts",
+      "type": "integer"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/WeekCount"
+      },
+      "title": "Weeks",
+      "type": "array"
+     },
+     "workouts_last_7_days": {
+      "title": "Workouts Last 7 Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "has_data",
+     "total_workouts",
+     "workouts_last_7_days",
+     "weeks",
+     "exercises",
+     "form",
+     "analyses_not_assessed"
+    ],
+    "title": "ProgressSummary",
+    "type": "object"
+   },
+   "QualityInfo": {
+    "properties": {
+     "duration_s": {
+      "default": 0.0,
+      "title": "Duration S",
+      "type": "number"
+     },
+     "fps": {
+      "default": 0.0,
+      "title": "Fps",
+      "type": "number"
+     },
+     "frame_count": {
+      "default": 0,
+      "title": "Frame Count",
+      "type": "integer"
+     },
+     "height": {
+      "default": 0,
+      "title": "Height",
+      "type": "integer"
+     },
+     "mean_visibility": {
+      "title": "Mean Visibility",
+      "type": "number"
+     },
+     "people_detected": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "People Detected"
+     },
+     "tracked_share": {
+      "title": "Tracked Share",
+      "type": "number"
+     },
+     "width": {
+      "default": 0,
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tracked_share",
+     "mean_visibility"
+    ],
+    "title": "QualityInfo",
+    "type": "object"
+   },
+   "Recommendation": {
+    "properties": {
+     "action": {
+      "enum": [
+       "progress_variation",
+       "increase_target",
+       "hold",
+       "step_back",
+       "not_enough_data"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "consult_doctor": {
+      "default": false,
+      "title": "Consult Doctor",
+      "type": "boolean"
+     },
+     "exercise_id": {
+      "title": "Exercise Id",
+      "type": "string"
+     },
+     "exercise_name": {
+      "title": "Exercise Name",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "next_exercise_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Next Exercise Id"
+     },
+     "next_exercise_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Next Exercise Name"
+     },
+     "pattern": {
+      "enum": [
+       "squat",
+       "hinge",
+       "push",
+       "pull",
+       "lunge",
+       "core",
+       "cardio",
+       "balance",
+       "mobility"
+      ],
+      "title": "Pattern",
+      "type": "string"
+     },
+     "sessions_used": {
+      "default": 0,
+      "title": "Sessions Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "pattern",
+     "exercise_id",
+     "exercise_name",
+     "action",
+     "message"
+    ],
+    "title": "Recommendation",
+    "type": "object"
+   },
+   "RepInfo": {
+    "properties": {
+     "bottom_ms": {
+      "title": "Bottom Ms",
+      "type": "integer"
+     },
+     "down_s": {
+      "title": "Down S",
+      "type": "number"
+     },
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "end_ms": {
+      "title": "End Ms",
+      "type": "integer"
+     },
+     "index": {
+      "title": "Index",
+      "type": "integer"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "default": {},
+      "title": "Metrics",
+      "type": "object"
+     },
+     "range_of_motion_deg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Range Of Motion Deg"
+     },
+     "start_ms": {
+      "title": "Start Ms",
+      "type": "integer"
+     },
+     "up_s": {
+      "title": "Up S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "index",
+     "start_ms",
+     "bottom_ms",
+     "end_ms",
+     "duration_s",
+     "down_s",
+     "up_s"
+    ],
+    "title": "RepInfo",
+    "type": "object"
+   },
+   "Routine": {
+    "properties": {
+     "gentle": {
+      "default": false,
+      "title": "Gentle",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "warm_up",
+       "cool_down"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/RoutineStep"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "steps"
+    ],
+    "title": "Routine",
+    "type": "object"
+   },
+   "RoutineStep": {
+    "properties": {
+     "how": {
+      "title": "How",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "seconds",
+     "how"
+    ],
+    "title": "RoutineStep",
+    "type": "object"
+   },
+   "SeriesData": {
+    "properties": {
+     "series": {
+      "additionalProperties": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "title": "Series",
+      "type": "object"
+     },
+     "timestamps_ms": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Timestamps Ms",
+      "type": "array"
+     },
+     "units": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Units",
+      "type": "object"
+     }
+    },
+    "required": [
+     "timestamps_ms",
+     "series",
+     "units"
+    ],
+    "title": "SeriesData",
+    "type": "object"
+   },
+   "Session": {
+    "properties": {
+     "cool_down": {
+      "$ref": "#/components/schemas/Routine"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "day_name": {
+      "title": "Day Name",
+      "type": "string"
+     },
+     "estimated_minutes": {
+      "title": "Estimated Minutes",
+      "type": "number"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PlanItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "kind": {
+      "enum": [
+       "full_body",
+       "upper",
+       "lower",
+       "movement"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "warm_up": {
+      "$ref": "#/components/schemas/Routine"
+     }
+    },
+    "required": [
+     "day",
+     "day_name",
+     "kind",
+     "warm_up",
+     "items",
+     "cool_down",
+     "estimated_minutes"
+    ],
+    "title": "Session",
+    "type": "object"
+   },
+   "StoredAnalysis": {
+    "properties": {
+     "checks": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "default": {},
+      "title": "Checks",
+      "type": "object"
+     },
+     "created_on": {
+      "format": "date",
+      "title": "Created On",
+      "type": "string"
+     },
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "good_form_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Good Form Seconds"
+     },
+     "hold_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Hold Seconds"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "mean_rom_deg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Mean Rom Deg"
+     },
+     "media_type": {
+      "title": "Media Type",
+      "type": "string"
+     },
+     "rep_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rep Count"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "view": {
+      "title": "View",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "created_on",
+     "exercise",
+     "media_type",
+     "status",
+     "view"
+    ],
+    "title": "StoredAnalysis",
+    "type": "object"
+   },
+   "StoredWorkout": {
+    "properties": {
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/WorkoutEntry"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "notes": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Notes",
+      "type": "string"
+     },
+     "performed_on": {
+      "format": "date",
+      "title": "Performed On",
+      "type": "string"
+     }
+    },
+    "required": [
+     "performed_on",
+     "entries",
+     "id"
+    ],
+    "title": "StoredWorkout",
+    "type": "object"
+   },
+   "StrictProfile": {
+    "additionalProperties": false,
+    "description": "Unknown fields are refused, so a misspelt limitation cannot silently do nothing.",
+    "properties": {
+     "acknowledged_disclaimer": {
+      "default": false,
+      "title": "Acknowledged Disclaimer",
+      "type": "boolean"
+     },
+     "adult_supervision_confirmed": {
+      "default": false,
+      "title": "Adult Supervision Confirmed",
+      "type": "boolean"
+     },
+     "age_group": {
+      "enum": [
+       "teen",
+       "young_adult",
+       "adult",
+       "senior"
+      ],
+      "title": "Age Group",
+      "type": "string"
+     },
+     "days_per_week": {
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Days Per Week",
+      "type": "integer"
+     },
+     "equipment": {
+      "enum": [
+       "none",
+       "home",
+       "gym"
+      ],
+      "title": "Equipment",
+      "type": "string"
+     },
+     "goal": {
+      "enum": [
+       "general_fitness",
+       "strength",
+       "weight_management",
+       "flexibility",
+       "mobility"
+      ],
+      "title": "Goal",
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "beginner",
+       "intermediate",
+       "advanced",
+       "veteran"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "limitations": {
+      "default": [],
+      "items": {
+       "enum": [
+        "knee",
+        "lower_back",
+        "shoulder",
+        "wrist",
+        "balance",
+        "other"
+       ],
+       "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+     },
+     "minutes_per_session": {
+      "maximum": 120,
+      "minimum": 10,
+      "title": "Minutes Per Session",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "age_group",
+     "level",
+     "goal",
+     "equipment",
+     "days_per_week",
+     "minutes_per_session"
+    ],
+    "title": "StrictProfile",
+    "type": "object"
+   },
+   "ViewInfo": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "side",
+       "front",
+       "oblique",
+       "unknown"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "supported": {
+      "default": false,
+      "title": "Supported",
+      "type": "boolean"
+     },
+     "width_ratio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Width Ratio"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "ViewInfo",
+    "type": "object"
+   },
+   "WeekCount": {
+    "properties": {
+     "week_start": {
+      "format": "date",
+      "title": "Week Start",
+      "type": "string"
+     },
+     "workouts": {
+      "title": "Workouts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "week_start",
+     "workouts"
+    ],
+    "title": "WeekCount",
+    "type": "object"
+   },
+   "WorkoutCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/WorkoutEntry"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+     },
+     "notes": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "Notes",
+      "type": "string"
+     },
+     "performed_on": {
+      "format": "date",
+      "title": "Performed On",
+      "type": "string"
+     }
+    },
+    "required": [
+     "performed_on",
+     "entries"
+    ],
+    "title": "WorkoutCreate",
+    "type": "object"
+   },
+   "WorkoutEntry": {
+    "properties": {
+     "amounts": {
+      "items": {
+       "maximum": 7200,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Amounts",
+      "type": "array"
+     },
+     "effort": {
+      "enum": [
+       "easy",
+       "ok",
+       "hard"
+      ],
+      "title": "Effort",
+      "type": "string"
+     },
+     "exercise_id": {
+      "title": "Exercise Id",
+      "type": "string"
+     },
+     "pain": {
+      "default": false,
+      "title": "Pain",
+      "type": "boolean"
+     },
+     "target_high": {
+      "minimum": 0,
+      "title": "Target High",
+      "type": "integer"
+     },
+     "target_low": {
+      "minimum": 0,
+      "title": "Target Low",
+      "type": "integer"
+     },
+     "target_sets": {
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Target Sets",
+      "type": "integer"
+     },
+     "unit": {
+      "enum": [
+       "reps",
+       "seconds"
+      ],
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercise_id",
+     "unit",
+     "amounts",
+     "target_sets",
+     "target_low",
+     "target_high",
+     "effort"
+    ],
+    "title": "WorkoutEntry",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "Personal trainer plans, exercise library, form analysis, workout history and progression. General guidance only, not medical advice.",
+  "title": "FORMVISION AI API",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/v1/analysis/catalog": {
+   "get": {
+    "operationId": "get_analysis_catalog",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/AnalysisCatalog"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "summary": "Which exercises can be analysed, file limits, and what a camera cannot judge",
+    "tags": [
+     "Analysis"
+    ]
+   }
+  },
+  "/api/v1/analysis/jobs": {
+   "post": {
+    "operationId": "post_analysis_jobs",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "properties": {
+         "exercise": {
+          "type": "string"
+         },
+         "file": {
+          "format": "binary",
+          "type": "string"
+         },
+         "profile_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "exercise"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/JobOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "415": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Upload a video or photo and start analysing it in the background. Poll the returned job for progress",
+    "tags": [
+     "Analysis"
+    ]
+   }
+  },
+  "/api/v1/analysis/jobs/{job_id}": {
+   "delete": {
+    "operationId": "delete_analysis_jobs_job_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done, with no content."
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Delete a job and its temporary files now. Saved history is not affected",
+    "tags": [
+     "Analysis"
+    ]
+   },
+   "get": {
+    "operationId": "get_analysis_jobs_job_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/JobOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Status and progress of a job. A clip the app cannot judge is still a completed job, with analysis_status saying so",
+    "tags": [
+     "Analysis"
+    ]
+   }
+  },
+  "/api/v1/analysis/jobs/{job_id}/media": {
+   "get": {
+    "operationId": "get_analysis_jobs_job_id_media",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/jpeg": {},
+       "video/mp4": {}
+      },
+      "description": "The media file. Supports byte-range requests for seeking."
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "The temporary browser-playable copy that the skeleton track matches. Deleted when the job expires",
+    "tags": [
+     "Analysis"
+    ]
+   }
+  },
+  "/api/v1/analysis/jobs/{job_id}/result": {
+   "get": {
+    "operationId": "get_analysis_jobs_job_id_result",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/AnalysisResult"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "The full result, including the skeleton track and measurements over time",
+    "tags": [
+     "Analysis"
+    ]
+   }
+  },
+  "/api/v1/exercises": {
+   "get": {
+    "operationId": "get_exercises",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "strength",
+          "cardio",
+          "flexibility",
+          "balance"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Category"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pattern",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "squat",
+          "hinge",
+          "push",
+          "pull",
+          "lunge",
+          "core",
+          "cardio",
+          "balance",
+          "mobility"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Pattern"
+      }
+     },
+     {
+      "in": "query",
+      "name": "form_check",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Form Check"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/ExerciseOut"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "List exercises. With profile_id, marks which suit that person",
+    "tags": [
+     "Library"
+    ]
+   }
+  },
+  "/api/v1/exercises/{exercise_id}": {
+   "get": {
+    "operationId": "get_exercises_exercise_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "exercise_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ExerciseOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Full instructions for one exercise",
+    "tags": [
+     "Library"
+    ]
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "operationId": "get_health",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Health"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "summary": "Check that the service, pose model and database are working",
+    "tags": [
+     "System"
+    ]
+   }
+  },
+  "/api/v1/options": {
+   "get": {
+    "operationId": "get_options",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ProfileOptions"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "summary": "Choices for the profile form, and the safety notice",
+    "tags": [
+     "System"
+    ]
+   }
+  },
+  "/api/v1/profiles": {
+   "get": {
+    "operationId": "get_profiles",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/ProfileOut"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "summary": "List profiles",
+    "tags": [
+     "Profiles"
+    ]
+   },
+   "post": {
+    "operationId": "post_profiles",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ProfileOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Create a profile",
+    "tags": [
+     "Profiles"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}": {
+   "delete": {
+    "operationId": "delete_profiles_int_profile_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done, with no content."
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Delete a person and everything stored about them",
+    "tags": [
+     "Profiles"
+    ]
+   },
+   "get": {
+    "operationId": "get_profiles_int_profile_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ProfileOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Get one profile",
+    "tags": [
+     "Profiles"
+    ]
+   },
+   "put": {
+    "operationId": "put_profiles_int_profile_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StrictProfile"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ProfileOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Update a profile. Generate a new plan afterward to apply the changes",
+    "tags": [
+     "Profiles"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/analyses": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_analyses",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/StoredAnalysis"
+           },
+           "type": "array"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         },
+         "required": [
+          "data",
+          "meta"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Saved analysis history, newest first",
+    "tags": [
+     "History"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/analyses/{analysis_id}": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_analyses_int_analysis_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "analysis_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/AnalysisResult"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "One saved result. Per-frame data is not kept",
+    "tags": [
+     "History"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/plan": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_plan",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/PlanOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Get the current plan",
+    "tags": [
+     "Plans"
+    ]
+   },
+   "post": {
+    "operationId": "post_profiles_int_profile_id_plan",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/PlanOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Generate and save a new plan. Refused until the safety conditions are accepted",
+    "tags": [
+     "Plans"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/progress": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_progress",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/ProgressSummary"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Progress calculated only from logged workouts and saved analyses",
+    "tags": [
+     "Progress"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/progression": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_progression",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/Recommendation"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Suggestions for each exercise in the current plan",
+    "tags": [
+     "Progress"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/progression/accept": {
+   "post": {
+    "operationId": "post_profiles_int_profile_id_progression_accept",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptProgression"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/PlanOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Accept a current suggestion and rebuild the plan. Only suggestions the rules made right now can be accepted",
+    "tags": [
+     "Progress"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/workouts": {
+   "get": {
+    "operationId": "get_profiles_int_profile_id_workouts",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/StoredWorkout"
+           },
+           "type": "array"
+          },
+          "meta": {
+           "$ref": "#/components/schemas/PageMeta"
+          }
+         },
+         "required": [
+          "data",
+          "meta"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Workout history, newest first",
+    "tags": [
+     "History"
+    ]
+   },
+   "post": {
+    "operationId": "post_profiles_int_profile_id_workouts",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WorkoutCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/StoredWorkout"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Log a completed workout",
+    "tags": [
+     "History"
+    ]
+   }
+  },
+  "/api/v1/profiles/{profile_id}/workouts/{workout_id}": {
+   "delete": {
+    "operationId": "delete_profiles_int_profile_id_workouts_int_workout_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workout_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done, with no content."
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Remove a logged workout, to correct a mistake",
+    "tags": [
+     "History"
+    ]
+   }
+  },
+  "/api/v1/routines": {
+   "get": {
+    "operationId": "get_routines",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "items": {
+            "$ref": "#/components/schemas/Routine"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "summary": "Warm-up and cool-down routines",
+    "tags": [
+     "Library"
+    ]
+   }
+  }
+ }
+}
