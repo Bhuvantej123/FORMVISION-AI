@@ -6,17 +6,25 @@ check with clip counts, so a small sample is plain to see. Nothing is scored for
 
 from __future__ import annotations
 
+import hashlib
 import json
-from dataclasses import dataclass, field
+import statistics
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .engine.rules import load_common_rules, load_rules
+from .engine.rules import RULES_DIR, CheckRule, load_common_rules, load_rules
 from .schemas import AnalysisResult
 
 MANIFEST = Path(__file__).resolve().parents[1] / "eval" / "manifest.json"
 TAKES = {1: "tune", 2: "test"}
 REP_TOLERANCE = 1
+
+# Provisional targets from CLAUDE.md. A check that misses them is removed or demoted, never loosened to pass.
+REP_TARGET = 0.90  # Share of clips counted within REP_TOLERANCE
+PRECISION_TARGET = 0.80
+RECALL_TARGET = 0.70
+SPEED_TARGET = 2.0  # Processing time as a multiple of clip length, on CPU
 
 
 def load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
@@ -59,6 +67,41 @@ class CheckScore:
 
 
 @dataclass
+class CheckOutcome:
+    """What one check said about one clip, with the measured value behind it."""
+
+    check_id: str
+    expected: bool
+    status: str
+    value: float | None
+    reps_assessed: int
+    reps_flagged: int
+
+
+@dataclass
+class ClipRecord:
+    id: str
+    exercise: str
+    view: str
+    status: str
+    reasons: list[str]
+    detected_view: str
+    duration_s: float
+    reps_expected: int | None
+    reps_counted: int | None
+    rep_count_confidence: str | None
+    hold_s: float | None
+    processing_s: float | None  # None when the run used cached pose and was not timed
+    checks: list[CheckOutcome]
+
+    @property
+    def speed_ratio(self) -> float | None:
+        if self.processing_s is None or self.duration_s <= 0:
+            return None
+        return self.processing_s / self.duration_s
+
+
+@dataclass
 class Scoreboard:
     clips_scored: int = 0
     reps_within_tolerance: int = 0
@@ -66,11 +109,29 @@ class Scoreboard:
     reps_clips: int = 0
     checks: dict[str, CheckScore] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
+    records: list[ClipRecord] = field(default_factory=list)
 
 
-def score_clip(board: Scoreboard, clip: dict[str, Any], result: AnalysisResult) -> None:
+def score_clip(board: Scoreboard, clip: dict[str, Any], result: AnalysisResult, processing_s: float | None = None) -> None:
     """Add one analysed clip to the scoreboard. A flag means status possible_issue."""
     board.clips_scored += 1
+    by_id = {check.id: check for check in result.checks}
+    board.records.append(ClipRecord(
+        id=clip["id"], exercise=clip["exercise"], view=clip["view"], status=result.status, reasons=list(result.reasons),
+        detected_view=result.view.kind, duration_s=result.quality.duration_s,
+        reps_expected=clip.get("reps"), reps_counted=result.rep_count, rep_count_confidence=result.rep_count_confidence,
+        hold_s=result.hold.duration_s if result.hold else None, processing_s=processing_s,
+        checks=[
+            CheckOutcome(
+                check_id=check_id, expected=check_id in clip["expect"],
+                status=by_id[check_id].status if check_id in by_id else "could_not_assess",
+                value=by_id[check_id].value if check_id in by_id else None,
+                reps_assessed=by_id[check_id].reps_assessed if check_id in by_id else 0,
+                reps_flagged=by_id[check_id].reps_flagged if check_id in by_id else 0,
+            )
+            for check_id in checks_for(clip["exercise"], clip["view"])
+        ],
+    ))
     if result.status != "ok":
         board.failures.append(f"{clip['id']}: {result.status}: {'; '.join(result.reasons)}")
     if "reps" in clip:
@@ -106,6 +167,187 @@ def score_clip(board: Scoreboard, clip: dict[str, Any], result: AnalysisResult) 
             board.failures.append(f"{clip['id']}: {check_id} expected but got {status}")
         else:
             score.true_negative += 1
+
+
+def rules_fingerprint() -> str:
+    """A short hash of every rules file, so each result names the exact thresholds it tested."""
+    digest = hashlib.sha256()
+    for path in sorted(RULES_DIR.glob("*.json")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()[:12]
+
+
+def _rule(check_id: str, exercise: str) -> CheckRule:
+    return next(rule for rule in (*load_rules(exercise), *load_common_rules()) if rule.id == check_id)
+
+
+def threshold_evidence(records: list[ClipRecord]) -> dict[str, dict[str, Any]]:
+    """For each check, where the clean clips and the fault clips actually fell, next to its thresholds.
+
+    Values are the per-clip medians across reps. A clip flags when at least min_share of its reps pass
+    the flag level, so a median just short of the flag can still flag. This shows evidence for tuning
+    and never changes a threshold itself.
+    """
+    groups: dict[str, dict[str, Any]] = {}
+    for record in records:
+        for outcome in record.checks:
+            if outcome.status == "could_not_assess" or outcome.value is None:
+                continue
+            entry = groups.setdefault(outcome.check_id, {"exercise": record.exercise, "clean": [], "fault": []})
+            entry["fault" if outcome.expected else "clean"].append({"clip": record.id, "value": outcome.value, "status": outcome.status})
+
+    evidence = {}
+    for check_id, entry in sorted(groups.items()):
+        rule = _rule(check_id, entry["exercise"])
+        lower = rule.better == "lower"
+        clean = [item["value"] for item in entry["clean"]]
+        fault = [item["value"] for item in entry["fault"]]
+        worst_clean = (max(clean) if lower else min(clean)) if clean else None
+        mildest_fault = (min(fault) if lower else max(fault)) if fault else None
+        separated = flag_fits = None
+        if worst_clean is not None and mildest_fault is not None:
+            separated = worst_clean < mildest_fault if lower else mildest_fault < worst_clean
+            # No false alarm needs every clean clip short of the flag; no miss needs every fault clip past it.
+            flag_fits = worst_clean < rule.flag <= mildest_fault if lower else mildest_fault <= rule.flag < worst_clean
+        evidence[check_id] = {
+            "better": rule.better, "good": rule.good, "flag": rule.flag, "unit": rule.unit.strip(), "min_share": rule.min_share,
+            "clean": entry["clean"], "fault": entry["fault"],
+            "worst_clean": worst_clean, "mildest_fault": mildest_fault,
+            "gap": round(abs(mildest_fault - worst_clean), 3) if separated else None,
+            "separated": separated, "flag_fits_gap": flag_fits,
+        }
+    return evidence
+
+
+def check_verdict(score: CheckScore) -> str:
+    if score.recall is None or score.precision is None:
+        return "not enough data"
+    if score.precision >= PRECISION_TARGET and score.recall >= RECALL_TARGET:
+        return "meets target"
+    return "below target"
+
+
+def refusal_record(clip: dict[str, Any], result: AnalysisResult) -> dict[str, Any]:
+    return {
+        "id": clip["id"], "exercise": clip["exercise"], "expected": clip["expect_status"], "got": result.status,
+        "passed": result.status == clip["expect_status"], "reasons": list(result.reasons),
+    }
+
+
+def photo_record(photo: dict[str, Any], result: AnalysisResult) -> dict[str, Any]:
+    flagged = sorted(c.id for c in result.checks if c.status == "possible_issue")
+    return {
+        "id": photo["id"], "exercise": photo["exercise"], "status": result.status,
+        "expected_phase": photo["expect_phase"], "phase": result.photo_phase,
+        "expected_flags": sorted(photo["expect"]), "flagged": flagged,
+        "passed": result.photo_phase == photo["expect_phase"] and flagged == sorted(photo["expect"]),
+    }
+
+
+def _ratio(part: int, whole: int) -> float | None:
+    return round(part / whole, 3) if whole else None
+
+
+def build_report(
+    board: Scoreboard, take: int, *, missing: list[str], refusals: list[dict[str, Any]], photos: list[dict[str, Any]],
+    pose_model: str, machine: dict[str, Any], generated_at: str, earlier_fingerprints: list[str] | None = None,
+) -> dict[str, Any]:
+    """Everything one evaluation run found, as plain data for eval/results/ and the project report."""
+    ratios = [r.speed_ratio for r in board.records if r.speed_ratio is not None]
+    speed = None
+    if ratios:
+        ordered = sorted(ratios)
+        speed = {
+            "clips_timed": len(ordered), "median_ratio": round(statistics.median(ordered), 2), "max_ratio": round(ordered[-1], 2),
+            "within_target": sum(r <= SPEED_TARGET for r in ordered), "target": SPEED_TARGET,
+        }
+    return {
+        "take": take, "purpose": TAKES[take], "generated_at": generated_at,
+        "rules_fingerprint": rules_fingerprint(), "earlier_fingerprints": earlier_fingerprints or [],
+        "pose_model": pose_model, "machine": machine,
+        "clips_scored": board.clips_scored, "clips_missing": missing,
+        "reps": {
+            "clips": board.reps_clips, "within_tolerance": board.reps_within_tolerance, "exact": board.reps_exact,
+            "share_within_tolerance": _ratio(board.reps_within_tolerance, board.reps_clips), "target": REP_TARGET, "tolerance": REP_TOLERANCE,
+        },
+        "checks": {
+            check_id: {**asdict(score), "precision": score.precision, "recall": score.recall, "verdict": check_verdict(score)}
+            for check_id, score in sorted(board.checks.items())
+        },
+        "targets": {"precision": PRECISION_TARGET, "recall": RECALL_TARGET},
+        "thresholds": threshold_evidence(board.records),
+        "speed": speed,
+        "clips": [{**asdict(r), "speed_ratio": r.speed_ratio} for r in board.records],
+        "refusals": refusals, "photos": photos, "failures": list(board.failures),
+    }
+
+
+def _fmt(value: float | None, digits: int = 2) -> str:
+    return "n/a" if value is None else f"{value:.{digits}f}"
+
+
+def report_markdown(report: dict[str, Any]) -> str:
+    """A readable version of build_report, for tuning sessions and the project report."""
+    reps, machine = report["reps"], report["machine"]
+    lines = [
+        f"# Evaluation, take {report['take']} ({report['purpose']})",
+        "",
+        f"Generated {report['generated_at']} by `scripts/evaluate_clips.py`. Rules fingerprint `{report['rules_fingerprint']}`, pose model `{report['pose_model']}`.",
+        f"Machine: {', '.join(f'{k} {v}' for k, v in machine.items() if v)}.",
+        "",
+        f"**{report['clips_scored']} labelled clips scored**, {len(report['clips_missing'])} not filmed. These results apply only to the people filmed.",
+    ]
+    if report["take"] == 2 and report["earlier_fingerprints"]:
+        lines += ["", f"**Warning:** the held-out take was scored before with other rules ({', '.join(report['earlier_fingerprints'])}). Report that it was re-used."]
+    lines += [
+        "",
+        "## Rep counting",
+        "",
+        f"{reps['within_tolerance']}/{reps['clips']} clips within ±{reps['tolerance']} ({_fmt(reps['share_within_tolerance'])}, target {reps['target']:.2f}), {reps['exact']}/{reps['clips']} exact.",
+        "",
+        "## Checks",
+        "",
+        f"A flag means *possible issue*. Borderline counts as not flagged. Targets: precision ≥ {report['targets']['precision']:.2f}, recall ≥ {report['targets']['recall']:.2f}.",
+        "",
+        "| Check | TP | FP | TN | FN | Borderline | Not assessed | Precision | Recall | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for check_id, s in report["checks"].items():
+        lines.append(f"| `{check_id}` | {s['true_positive']} | {s['false_positive']} | {s['true_negative']} | {s['false_negative']} | {s['borderline']} | {s['not_assessed']} | {_fmt(s['precision'])} | {_fmt(s['recall'])} | {s['verdict']} |")
+    lines += [
+        "",
+        "## Threshold evidence",
+        "",
+        "Per-clip median values. *Worst clean* is the clean clip nearest a fault, and *mildest fault* is the fault clip nearest clean. "
+        "The flag level fits when every clean clip is short of it and every fault clip reaches it. Keep the borderline band wider than the measured angle error.",
+        "",
+        "| Check | Better | Good | Flag | Worst clean | Mildest fault | Separated | Flag fits |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    yes_no = {True: "yes", False: "**no**", None: "n/a"}
+    for check_id, t in report["thresholds"].items():
+        lines.append(f"| `{check_id}` | {t['better']} | {t['good']:g} | {t['flag']:g} | {_fmt(t['worst_clean'])} | {_fmt(t['mildest_fault'])} | {yes_no[t['separated']]} | {yes_no[t['flag_fits_gap']]} |")
+    lines += ["", "## Per clip", "", "| Clip | Status | Reps | Check | Expected | Got | Value | Reps flagged |", "|---|---|---|---|---|---|---|---|"]
+    for clip in report["clips"]:
+        amount = f"{clip['reps_counted']}/{clip['reps_expected']}" if clip["reps_expected"] is not None else (f"{_fmt(clip['hold_s'], 1)} s hold" if clip["hold_s"] is not None else "n/a")
+        for i, c in enumerate(clip["checks"]):
+            head = f"`{clip['id']}` | {clip['status']} | {amount}" if i == 0 else " | | "
+            flagged = f"{c['reps_flagged']}/{c['reps_assessed']}" if c["reps_assessed"] else ""
+            lines.append(f"| {head} | `{c['check_id']}` | {'flag' if c['expected'] else 'clean'} | {c['status']} | {_fmt(c['value'])} | {flagged} |")
+    lines += ["", "## Speed", ""]
+    speed = report["speed"]
+    if speed is None:
+        lines.append("Not measured. Run with `--timed`, which skips the pose cache.")
+    else:
+        lines.append(f"{speed['within_target']}/{speed['clips_timed']} clips within {speed['target']:g}× clip length. Median {speed['median_ratio']:.2f}×, slowest {speed['max_ratio']:.2f}×.")
+    lines += ["", "## Refusals", ""]
+    lines += [f"- {'PASS' if r['passed'] else 'FAIL'} `{r['id']}`: got `{r['got']}`, expected `{r['expected']}`. {'; '.join(r['reasons'])}" for r in report["refusals"]] or ["None filmed."]
+    lines += ["", "## Photos", ""]
+    lines += [f"- {'PASS' if p['passed'] else 'FAIL'} `{p['id']}`: phase {p['phase']} (expected {p['expected_phase']}), flagged {p['flagged'] or 'nothing'}" for p in report["photos"]] or ["None taken."]
+    if report["failures"]:
+        lines += ["", "## Problems to look at", ""] + [f"- {failure}" for failure in report["failures"]]
+    return "\n".join(lines) + "\n"
 
 
 def filming_guide(manifest: dict[str, Any]) -> str:

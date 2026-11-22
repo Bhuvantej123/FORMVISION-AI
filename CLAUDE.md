@@ -68,7 +68,7 @@ formvision/
   store/db.py       SQLite. Videos are never stored. Deleting a profile removes all its data
   evaluation.py     Scores the engine against eval/manifest.json
 content/            exercises.json, plan_rules.json, rules/<exercise>.json (_common.json is shared)
-eval/               manifest.json (labelled clips), FILMING_GUIDE.md (generated from it)
+eval/               manifest.json (labelled clips), FILMING_GUIDE.md (generated from it), results/ (saved runs with threshold evidence)
 ui/streamlit_app.py Temporary test interface
 api/
   app.py            create_app factory; backend and paths are injectable for tests
