@@ -30,7 +30,8 @@ def print_summary(result: AnalysisResult) -> None:
         rom = f"{rep.range_of_motion_deg:.0f}°" if rep.range_of_motion_deg is not None else "n/a"
         print(f"  Rep {rep.index}: {rep.start_ms / 1000:.1f}-{rep.end_ms / 1000:.1f}s, {rep.duration_s:.1f}s, ROM {rom}")
     if result.hold:
-        print(f"Hold: {result.hold.duration_s}s, {result.hold.good_form_s}s in good form")
+        good = result.hold.good_form_s
+        print(f"Hold: {result.hold.duration_s}s, " + ("time in good form not assessable from this view" if good is None else f"{good}s in good form"))
     if result.photo_phase:
         print(f"Phase shown: {result.photo_phase}")
     for check in result.checks:

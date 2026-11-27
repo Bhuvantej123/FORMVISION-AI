@@ -125,7 +125,8 @@ def show_video_result(result, video: Path) -> None:
     with right:
         if result.hold:
             st.metric("Hold time", f"{result.hold.duration_s:.1f} s")
-            st.metric("Time in good form", f"{result.hold.good_form_s:.1f} s")
+            good = result.hold.good_form_s
+            st.metric("Time in good form", "Couldn't assess" if good is None else f"{good:.1f} s")
         else:
             confidence = f"count confidence: {result.rep_count_confidence}"
             st.metric("Reps", result.rep_count, help=confidence)

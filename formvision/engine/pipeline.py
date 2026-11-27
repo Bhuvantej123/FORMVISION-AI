@@ -383,15 +383,20 @@ def _analyse_hold(spec, ctx, series, view, active, result_args, view_notes) -> A
         metric = next(m for m in spec.metrics if m.id == rule.metric)
         checks.append(evaluate_rule(rule, [_sample(metric, series[metric.series], _window(metric, None, run, pose), pose)], view.kind))
 
-    # Time in good form uses the same hip-line limits as the sag and pike checks.
+    # Time in good form uses the same hip-line limits as the sag and pike checks, and exists only
+    # when both of those checks could run: from an oblique view the hip line is not measurable.
     limits = {rule.metric: rule.good for rule in rules}
-    sag, pike = series["hip_sag"].values[run[0]:run[1] + 1], series["hip_pike"].values[run[0]:run[1] + 1]
-    in_form = (sag <= limits["hip_sag_hold"]) & (pike <= limits["hip_pike_hold"])
+    hip_line_judged = all(c.status != "could_not_assess" for c, r in zip(checks, rules) if r.metric in ("hip_sag_hold", "hip_pike_hold"))
+    good_form_s = None
+    if hip_line_judged:
+        sag, pike = series["hip_sag"].values[run[0]:run[1] + 1], series["hip_pike"].values[run[0]:run[1] + 1]
+        in_form = (sag <= limits["hip_sag_hold"]) & (pike <= limits["hip_pike_hold"])
+        good_form_s = round(float(in_form.mean()) * duration, 1)
     return AnalysisResult(
         status="ok",
         hold=HoldInfo(
             start_ms=int(pose.timestamps_ms[run[0]]), end_ms=int(pose.timestamps_ms[run[1]]),
-            duration_s=round(duration, 1), good_form_s=round(float(in_form.mean()) * duration, 1),
+            duration_s=round(duration, 1), good_form_s=good_form_s,
         ),
         checks=checks,
         reasons=list(view_notes),

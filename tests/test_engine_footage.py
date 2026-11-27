@@ -1,6 +1,6 @@
-"""The real pose model on real clips. Rep counts below were confirmed by eye against the video.
+"""The real pose model on real clips. Rep counts and form labels below were confirmed by eye against the video.
 
-Clips are freely licensed Wikimedia Commons videos kept outside Git. See scripts/get_samples.py.
+Clips are freely licensed Wikimedia Commons and Pexels videos kept outside Git. See scripts/get_samples.py.
 """
 
 from __future__ import annotations
@@ -15,13 +15,14 @@ from formvision.engine.pipeline import analyse_photo, analyse_video
 from formvision.engine.pose import MediaPipeBackend
 
 SAMPLES = Path("data/samples/commons")
+PEXELS = Path("data/samples/pexels")
 WORK = Path("data/work")
 
 pytestmark = pytest.mark.footage
 
 
 def clip(name: str) -> Path:
-    path = SAMPLES / name
+    path = (PEXELS if name.startswith("plank_side") else SAMPLES) / name
     if not path.exists():
         pytest.skip(f"Sample clip missing: {path}")
     return path
@@ -110,6 +111,41 @@ def test_plank_hold_on_real_footage(backend):
     result, _ = analyse_video(trimmed("pushup_interval.webm", 8.5, 4.5), "plank", backend=backend)
     assert result.status == "ok"
     assert result.hold.duration_s == pytest.approx(4.5, abs=0.5)
+
+
+def test_clean_side_view_forearm_plank(backend):
+    """Pexels 6286164: one steady forearm plank, true profile, straight shoulder-hip-ankle line throughout."""
+    result, _ = analyse_video(clip("plank_side_6286164.mp4"), "plank", backend=backend)
+    assert result.status == "ok"
+    assert result.view.kind == "side"
+    assert result.hold.duration_s >= 15
+    assert result.hold.good_form_s >= 0.9 * result.hold.duration_s
+    assert {c.id: c.status for c in result.checks} == {"plank_hip_sag": "good", "plank_hip_pike": "good", "plank_shoulder_stack": "good"}
+
+
+@pytest.mark.parametrize("name", ["plank_side_7801972.mp4", "plank_side_6023273.mp4"])
+def test_acceptable_forearm_planks_raise_no_possible_issue(backend, name):
+    """By eye, neither hip line is clearly off; the camera sits slightly toward the head, which can read as
+    mildly raised hips. Borderline is acceptable there, a possible issue would be a false alarm.
+    6023273 is an older adult."""
+    result, _ = analyse_video(clip(name), "plank", backend=backend)
+    assert result.status == "ok"
+    assert result.view.kind == "side"
+    assert all(c.status != "possible_issue" for c in result.checks)
+
+
+def test_up_down_plank_is_not_scored_as_a_hold(backend):
+    """Pexels 6525496 alternates between forearms and straight arms: not a static plank."""
+    assert analyse_video(clip("plank_side_6525496.mp4"), "plank", backend=backend)[0].status == "unsupported_movement"
+
+
+def test_oblique_plank_reports_hold_but_no_form_time(backend):
+    """Pexels 6151146 is filmed from about 45 degrees: the hip line cannot be judged, so no good-form time."""
+    result, _ = analyse_video(clip("plank_side_straight_6151146.mp4"), "plank", backend=backend)
+    assert result.view.kind == "oblique"
+    assert result.hold.duration_s >= 4
+    assert result.hold.good_form_s is None
+    assert all(c.status == "could_not_assess" for c in result.checks)
 
 
 def test_edited_footage_with_cuts_is_refused(backend):

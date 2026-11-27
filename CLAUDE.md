@@ -8,7 +8,7 @@ Sole developer: Bhuvan Tej. Guide: Dr Srividya G. **Hard deadline: 25 Nov 2026.*
 
 - **Stage 1, Flask API and React frontend built.** Done: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool, filming guide, the HTTP API with background analysis jobs, and the full React app served by Flask.
 - **Next:** tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`). Then user testing (SUS), a real phone over `--lan`, and the report. Streamlit stays until the developer approves removing it.
-- **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank only on hold phases inside a push-up clip. In Edge, the skeleton matches the frame the browser actually presents.
+- **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank on five Pexels side and oblique clips (no false alarms on good form; up-down plank refused; oblique gives no good-form time), but none of them shows a real fault. In Edge, the skeleton matches the frame the browser actually presents.
 - **Not validated yet:** whether any check catches real form faults, front-view checks, lunge on clean footage, a real phone (only emulated so far), and real users. Most of this needs the filmed clips.
 - All thresholds in `content/rules/` are provisional until tuned on labelled clips. Library text and `content/plan_rules.json` are unreviewed: they need checking by the guide or a qualified trainer.
 

@@ -205,6 +205,13 @@ def test_sagging_plank_is_flagged_and_loses_good_form_time():
     assert result.hold.good_form_s < 1.0
 
 
+def test_piked_plank_is_flagged_as_hips_too_high():
+    result = analyse("plank", planks(sag=-28.0))
+    assert status_of(result, "plank_hip_pike") == "possible_issue"
+    assert status_of(result, "plank_hip_sag") == "good"
+    assert result.hold.good_form_s < 1.0
+
+
 def test_hips_starting_to_sag_midway_reduce_good_form_time():
     frames = planks(seconds=4.0) + planks(sag=28.0, seconds=4.0)
     result = analyse("plank", frames)
