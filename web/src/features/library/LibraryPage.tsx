@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { useExercises } from "@/api/hooks";
 import type { ExerciseOut, Pattern } from "@/api/types";
 import { Headline } from "@/design/Headline";
+import { ExerciseFigure } from "@/design/ExerciseFigure";
 import { DifficultyFrames, MotionGlyph } from "@/design/MotionGlyph";
 import { Developing, ErrorPanel } from "@/design/States";
 import { useMe } from "@/lib/activeProfile";
@@ -27,6 +28,7 @@ function ExerciseRow({ exercise }: { exercise: ExerciseOut }) {
   return (
     <li>
       <Link to={`/library/${exercise.id}`} viewTransition className="group flex items-baseline gap-4 border-b border-line py-4 transition-colors duration-150 hover:border-line-strong">
+        <ExerciseFigure exerciseId={exercise.id} pattern={exercise.pattern} size={40} className={clsx("self-start", unsuitable && "text-ink-3")} />
         <span className="min-w-0 flex-1">
           <span className={clsx("title block transition-transform duration-200 ease-out group-hover:translate-x-1.5", unsuitable && "text-ink-3")} style={{ viewTransitionName: `exercise-${exercise.id}` }}>
             {exercise.name}

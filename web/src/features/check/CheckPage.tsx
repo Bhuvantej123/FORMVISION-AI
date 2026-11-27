@@ -8,7 +8,7 @@ import type { AnalysisCatalog, Pattern } from "@/api/types";
 import { rememberPreview, uploadForAnalysis, type RunningUpload } from "@/api/upload";
 import { Headline } from "@/design/Headline";
 import { MotionField } from "@/design/MotionField";
-import { MotionGlyph } from "@/design/MotionGlyph";
+import { ExerciseFigure } from "@/design/ExerciseFigure";
 import { isMotionName } from "@/design/motions";
 import { StickyHero } from "@/design/StickyHero";
 import { ErrorPanel, FullScreenLoading } from "@/design/States";
@@ -18,7 +18,9 @@ import { useIsNarrow } from "@/lib/useMedia";
 
 import { FilmingTips } from "./FilmingTips";
 
+// Each analysed exercise is shown by its library figure, falling back to its movement pattern's mark.
 const GLYPH_FOR: Record<string, Pattern> = { squat: "squat", pushup: "push", plank: "core", lunge: "lunge" };
+const FIGURE_FOR: Record<string, string> = { squat: "bodyweight_squat", pushup: "pushup", plank: "plank", lunge: "forward_lunge" };
 
 function ProgressFrames({ fraction, label }: { fraction: number; label: string }) {
   const count = 28;
@@ -129,7 +131,7 @@ export function Component() {
                     onClick={() => setParams({ exercise: item.id }, { replace: true })}
                     className="answer group flex items-center gap-3 !py-2.5 !pl-3 !pr-4"
                   >
-                    <MotionGlyph pattern={GLYPH_FOR[item.id] ?? "squat"} size={34} />
+                    <ExerciseFigure exerciseId={FIGURE_FOR[item.id] ?? item.id} pattern={GLYPH_FOR[item.id] ?? "squat"} size={34} />
                     <span className="subtitle">{item.name}</span>
                   </button>
                 );

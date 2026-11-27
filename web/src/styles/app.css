@@ -482,6 +482,28 @@
     opacity: 1;
   }
 
+  /* Exercise figures: the body in ink, the far limbs and props quieter, the floor quietest. */
+  .figure-floor {
+    opacity: 0.28;
+  }
+  .figure-prop {
+    opacity: 0.55;
+  }
+  .figure-trace {
+    opacity: 0.5;
+  }
+  .figure-far {
+    opacity: 0.42;
+  }
+  .figure-ghost {
+    opacity: 0.22;
+    transition: opacity var(--dur-state) var(--ease-out);
+  }
+  .group:hover .figure-ghost,
+  .group:focus-visible .figure-ghost {
+    opacity: 0.4;
+  }
+
   /* ---------------------------------------------------------------- loading */
 
   .developing {

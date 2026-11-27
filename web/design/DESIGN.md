@@ -90,8 +90,13 @@ Cards don't lift on hover and sections don't fade in on scroll. Those read as ge
   Removing the accent made colour meaningful, which fits an honest feedback product better.
 - **Near-black ground: rejected.** That is the default for fitness tech. A saturated blue ground is unmistakable.
 - **Sidebar dashboard with stat tiles: rejected.** Numbers are the default hero. The sentence is the hero here.
-- **Generated exercise illustrations: rejected.** They could show wrong form in a form-correction app. The library uses abstract
-  motion glyphs and words instead.
+- **Generated exercise illustrations: rejected.** They could show wrong form in a form-correction app.
+- **Exercise figures: added later, on the developer's request (`feature/exercise-illustrations`).** Abstract pattern marks didn't say
+  which exercise a row was. Each library exercise now has a line figure built from one shared skeleton (`src/design/figures/`):
+  same proportions and strokes, ink on the ground, far limbs and props quieter, a faint ghost pose where the movement matters.
+  Poses come from each entry's starting position and steps, not from its name. They identify an exercise and are not form
+  standards: the exercise page says so, and no check compares anyone against them. Poses flagged `review` in `poses.ts` need a
+  trainer's eye. The abstract marks remain as the fallback and as the library's section marks.
 - **3D skeleton: rejected.** It would display depth values, the least reliable output of the pose model.
 
 ## Words

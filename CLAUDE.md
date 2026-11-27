@@ -81,7 +81,7 @@ web/
   design/           DESIGN.md (the visual system), SCREENS.md (screen specs), SCORECARD.md (latest design review)
   openapi.json      Exported by scripts/export_openapi.py; a test fails if it drifts from the code
   src/api/          Generated schema.d.ts (never hand-edit), client, hooks, upload
-  src/design/       Motion field, glyphs, status marks, week strip, hero, states
+  src/design/       Motion field, glyphs, exercise figures (figures/), status marks, week strip, hero, states
   src/features/     One folder per area. results/replay/ holds the synced stage, overlay and timeline
   e2e/              Playwright against the real API and pose model: journey, sync, honest-states, review
 scripts/            Downloads, Phase 0 check, review_clip.py, evaluate_clips.py, export_openapi.py, export_motion_assets.py
@@ -135,7 +135,7 @@ tests/              test_engine_logic, test_engine_footage, test_trainer, test_s
 - Spend boldness on the results "form replay": video, skeleton overlay on canvas, angle readout and rep timeline in sync. `AnalysisResult.pose_track` already supplies the overlay data.
 - The app serves seniors too: comfortable type size, strong contrast, large targets. Usable at phone width, visible keyboard focus, AA contrast, reduced motion respected.
 - Design loading, empty, error and "couldn't assess" states. Works offline: no CDN fonts or scripts.
-- Show only real data. No generated exercise images, which could show wrong form. Say "possible issue", never a diagnosis.
+- Show only real data. No photos or AI-generated exercise images. Exercise figures are line drawings from one shared skeleton (`web/src/design/figures/`), labelled as a general position, not a form standard; poses flagged `review` need a trainer. Say "possible issue", never a diagnosis.
 
 **Design skills, used sparingly:** `frontend-design` for direction; `animation-systems` for motion tokens; `design-first-ui-prompting` only for major screens; `workflow-score-to-target` for controlled review rounds, recording results in `web/design/SCORECARD.md`. `frontend-design` decides whether something moves; `animation-systems` supplies how. Meng To's three skills are installed unchanged in `.claude/skills/`, with the MIT licence and source commit beside them. They deliberately omit `disable-model-invocation`, so they can be used during the work, as the developer asked.
 

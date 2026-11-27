@@ -5,7 +5,8 @@ import { Link, useParams } from "react-router";
 import { ApiFailure } from "@/api/client";
 import { useExercise, useExercises } from "@/api/hooks";
 import type { ExerciseOut } from "@/api/types";
-import { DifficultyFrames, MotionGlyph } from "@/design/MotionGlyph";
+import { ExerciseFigure } from "@/design/ExerciseFigure";
+import { DifficultyFrames } from "@/design/MotionGlyph";
 import { Developing, ErrorPanel } from "@/design/States";
 import { useMe } from "@/lib/activeProfile";
 
@@ -75,7 +76,10 @@ export function Component() {
             <h1 className="display-xl max-w-[14ch]" style={{ viewTransitionName: `exercise-${item.id}` }}>
               {item.name}
             </h1>
-            <MotionGlyph pattern={item.pattern} size={120} className="hidden sm:block" />
+            <figure className="hidden flex-col items-center gap-1 sm:flex">
+              <ExerciseFigure exerciseId={item.id} pattern={item.pattern} size={120} />
+              <figcaption className="label faint">General position, not a form standard</figcaption>
+            </figure>
           </div>
           <p className="muted mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
             <DifficultyFrames level={item.difficulty} />

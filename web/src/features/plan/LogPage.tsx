@@ -7,7 +7,7 @@ import { ApiFailure } from "@/api/client";
 import { useLogWorkout, usePlan } from "@/api/hooks";
 import type { PlanItem, WorkoutEntry } from "@/api/types";
 import { Headline } from "@/design/Headline";
-import { MotionGlyph } from "@/design/MotionGlyph";
+import { ExerciseFigure } from "@/design/ExerciseFigure";
 import { Developing, ErrorPanel } from "@/design/States";
 import { useMe } from "@/lib/activeProfile";
 import { doseText, isoDay, sessionTitle, usesMinutes } from "@/lib/format";
@@ -36,7 +36,7 @@ function ExerciseLog({ item, row, onChange }: { item: PlanItem; row: Row; onChan
     <fieldset className="border-b border-line py-7">
       <legend className="sr-only">{item.name}</legend>
       <div className="mb-4 flex items-start gap-4">
-        <MotionGlyph pattern={item.pattern} size={42} />
+        <ExerciseFigure exerciseId={item.exercise_id} pattern={item.pattern} size={42} />
         <div className="min-w-0">
           <p className="title">{item.name}</p>
           <p className="muted">Target: {doseText(item)}</p>

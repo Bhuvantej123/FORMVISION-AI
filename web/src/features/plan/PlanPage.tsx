@@ -5,7 +5,7 @@ import { useGeneratePlan, usePlan, useWorkouts } from "@/api/hooks";
 import { ApiFailure } from "@/api/client";
 import type { Plan, PlanItem, Routine, Session } from "@/api/types";
 import { Headline } from "@/design/Headline";
-import { MotionGlyph } from "@/design/MotionGlyph";
+import { ExerciseFigure } from "@/design/ExerciseFigure";
 import { Developing, Empty, ErrorPanel } from "@/design/States";
 import { WeekStrip, type StripDay } from "@/design/WeekStrip";
 import { useMe } from "@/lib/activeProfile";
@@ -47,7 +47,7 @@ function ExerciseRow({ item }: { item: PlanItem }) {
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-b border-line py-5 sm:gap-x-6">
       <Link to={`/library/${item.exercise_id}`} viewTransition className="group mt-0.5 rounded-md" tabIndex={-1} aria-hidden="true">
-        <MotionGlyph pattern={item.pattern} size={46} />
+        <ExerciseFigure exerciseId={item.exercise_id} pattern={item.pattern} size={46} />
       </Link>
       <div className="min-w-0">
         <h3 className="title">
