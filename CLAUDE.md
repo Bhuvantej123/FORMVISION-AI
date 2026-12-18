@@ -7,7 +7,7 @@ Sole developer: Bhuvan Tej. Guide: Dr Srividya G. **Hard deadline: 25 Nov 2026.*
 ## Current status
 
 - **Stage 1, Flask API and React frontend built.** Done: computer vision engine, exercise library, plan generator, SQLite store, workout log, progress, progression, Streamlit test interface, evaluation tool, filming guide, the HTTP API with background analysis jobs, and the full React app served by Flask.
-- **Live webcam check built** (`formvision/engine/live.py`, `api/live.py`, `LivePage.tsx`): the same engine judges the set as it happens, and no video is recorded. Tested with a sample squat clip played as the camera; the full Playwright suite has not been re-run since.
+- **Live check built, on webcam and phone** (`formvision/engine/live.py`, `api/live.py`, `LivePage.tsx`): the same engine judges the set as it happens, and no video is recorded. On a phone it opens the back camera, can switch to the front, and fills the screen during a set. Tested with a sample squat clip played as the camera, also at phone size over HTTPS. Opened on one real iPhone over Wi-Fi; its accuracy there has not been measured.
 - **Next:** tune and validate on the developer's clips (`eval/FILMING_GUIDE.md`, then `scripts/evaluate_clips.py`). Then user testing (SUS), a real phone over `--lan`, and the report. Streamlit stays until the developer approves removing it.
 - **Validated on real footage:** rep counts for squat and push-up from the side. Refusals of wrong-exercise, group and edited clips. Plank on five Pexels side and oblique clips (no false alarms on good form; up-down plank refused; oblique gives no good-form time), but none of them shows a real fault. In Edge, the skeleton matches the frame the browser actually presents.
 - **Not validated yet:** whether any check catches real form faults, front-view checks, lunge on clean footage, a real phone (only emulated so far), and real users. Most of this needs the filmed clips.
@@ -21,7 +21,7 @@ Do not reopen these or re-analyse the deadline, team size or feasibility.
 
 - **Two-stage frontend.** Stage 1: Streamlit as a temporary test interface; do not polish it. Stage 2: React + TypeScript + Vite + Tailwind (custom design system) + Flask API, replacing Streamlit once the core is stable.
 - **Core independence.** `formvision/` must never import Streamlit, Flask or any UI code. The React app reuses the same core without rewriting it. All business logic stays in Python.
-- **Stack.** Python, MediaPipe Pose Landmarker (Tasks API, `full` model by default), OpenCV, PyAV, NumPy, SciPy, Pydantic, SQLite. JSON for curated content. In Stage 2: TanStack Query, React Router, custom SVG charts with `d3-scale` and `d3-shape`, `motion`, Waitress. TypeScript stays on 5.9.3, because `openapi-typescript` breaks on 7.
+- **Stack.** Python, MediaPipe Pose Landmarker (Tasks API, `full` model by default), OpenCV, PyAV, NumPy, SciPy, Pydantic, SQLite. JSON for curated content. In Stage 2: TanStack Query, React Router, custom SVG charts with `d3-scale` and `d3-shape`, `motion`, Waitress, `cryptography` (only to make the `--lan` certificate). TypeScript stays on 5.9.3, because `openapi-typescript` breaks on 7.
 - **Exercises with form analysis:** squat, push-up, plank, lunge. Hinge and row are library-only. Validate each one rather than assuming.
 - **Design skills:** `frontend-design`, `design-first-ui-prompting`, `animation-systems`, `workflow-score-to-target`.
 
@@ -75,6 +75,7 @@ api/
   app.py            create_app factory; backend and paths are injectable for tests
   docs.py           route() validates input, wraps output and documents itself; builds OpenAPI
   errors.py         One error shape: {"error": {"code", "message", "details"}}
+  lan.py            HTTPS gateway for `--lan`, because phones only open the camera on a secure page. Waitress stays on localhost
   jobs.py           One background worker. Owns temporary media and its deletion
   schemas.py        HTTP-only shapes. Core models are reused directly
   routes/           system, library, profiles, training, analysis. Thin, with no business logic
@@ -84,7 +85,7 @@ web/
   src/api/          Generated schema.d.ts (never hand-edit), client, hooks, upload
   src/design/       Motion field, glyphs, exercise figures (figures/), status marks, week strip, hero, states
   src/features/     One folder per area. results/replay/ holds the synced stage, overlay and timeline
-  e2e/              Playwright against the real API and pose model: journey, sync, honest-states, review
+  e2e/              Playwright against the real API and pose model: journey, live, sync, honest-states, review
 scripts/            Downloads, Phase 0 check, review_clip.py, evaluate_clips.py, export_openapi.py, export_motion_assets.py
 tests/              test_engine_logic, test_engine_footage, test_trainer, test_store, test_evaluation, test_streamlit_page, test_api, test_api_integration
 ```
@@ -97,7 +98,7 @@ tests/              test_engine_logic, test_engine_footage, test_trainer, test_s
 
 **Replay sync:** the overlay is driven by `requestVideoFrameCallback`'s `mediaTime`, outside React. Each upload becomes one H.264 copy that is both analysed and played, so frame numbers match by construction.
 
-**Setup:** `python -m venv .venv`, `pip install -e ".[ui,api,dev]"`, `python scripts/download_models.py`, then in `web/`: `npm ci`, `npm run build`. Run with `python -m api` (serves the built app; add `--lan` for a phone on the same Wi-Fi), or `npm run dev` in `web/` beside it for development. Also `streamlit run ui/streamlit_app.py` and `formvision clip.mp4 --exercise squat`. After changing an API shape: `python scripts/export_openapi.py`, then `npm run gen:api`.
+**Setup:** `python -m venv .venv`, `pip install -e ".[ui,api,dev]"`, `python scripts/download_models.py`, then in `web/`: `npm ci`, `npm run build`. Run with `python -m api` (serves the built app; `--lan` also prints an https address for a phone on the same Wi-Fi, with a self-made certificate in `data/tls/` that the phone warns about once), or `npm run dev` in `web/` beside it for development. Also `streamlit run ui/streamlit_app.py` and `formvision clip.mp4 --exercise squat`. After changing an API shape: `python scripts/export_openapi.py`, then `npm run gen:api`.
 
 ## Coding conventions
 

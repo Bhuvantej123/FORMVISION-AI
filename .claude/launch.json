@@ -4,7 +4,25 @@
     {
       "name": "formvision",
       "runtimeExecutable": "C:\\Coding\\Projects\\FORMVISION-AI\\.venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-m", "api", "--port", "8000"],
+      "runtimeArgs": [
+        "-m",
+        "api",
+        "--port",
+        "8000"
+      ],
+      "cwd": "C:\\Coding\\Projects\\FORMVISION-AI",
+      "port": 8000
+    },
+    {
+      "name": "formvision-phone",
+      "runtimeExecutable": "C:\\Coding\\Projects\\FORMVISION-AI\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-m",
+        "api",
+        "--port",
+        "8000",
+        "--lan"
+      ],
       "cwd": "C:\\Coding\\Projects\\FORMVISION-AI",
       "port": 8000
     }
