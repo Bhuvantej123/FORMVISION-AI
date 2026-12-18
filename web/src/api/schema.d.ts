@@ -141,6 +141,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/live/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a live form check from a camera. Starting one ends any other */
+        post: operations["post_live_sessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop a live check without judging or saving it */
+        delete: operations["delete_live_sessions_session_id_"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/sessions/{session_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the set and judge it as a whole. Saved to history when the session has a profile */
+        post: operations["post_live_sessions_session_id_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live/sessions/{session_id}/frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send one camera frame (JPEG or PNG). Returns its skeleton, and about once a second the set judged so far */
+        post: operations["post_live_sessions_session_id_frames"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/options": {
         parameters: {
             query?: never;
@@ -863,6 +931,94 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "running" | "completed" | "failed";
+        };
+        /**
+         * LiveCue
+         * @description A possible issue on a rep (or a hold) that just finished, said while the set goes on.
+         */
+        LiveCue: {
+            /** Check Id */
+            check_id: string;
+            /** Cue */
+            cue: string;
+            /**
+             * Rep
+             * @default null
+             */
+            rep: number | null;
+            /** Title */
+            title: string;
+        };
+        /** LiveResult */
+        LiveResult: {
+            /**
+             * Analysis Id
+             * @default null
+             */
+            analysis_id: number | null;
+            result: components["schemas"]["AnalysisResult"];
+        };
+        /** LiveSessionOut */
+        LiveSessionOut: {
+            /** Camera Guide */
+            camera_guide: string;
+            /** Edges */
+            edges: [
+                number,
+                number
+            ][];
+            /** Exercise */
+            exercise: string;
+            /** Exercise Name */
+            exercise_name: string;
+            /** Frame Rate */
+            frame_rate: number;
+            /** Id */
+            id: string;
+            /** Max Duration S */
+            max_duration_s: number;
+            /** Max Frame Kb */
+            max_frame_kb: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reps" | "hold";
+        };
+        /** LiveStart */
+        LiveStart: {
+            /** Exercise */
+            exercise: string;
+            /**
+             * Profile Id
+             * @default null
+             */
+            profile_id: number | null;
+        };
+        /**
+         * LiveUpdate
+         * @description What a live session sends back for one camera frame.
+         */
+        LiveUpdate: {
+            /**
+             * Cues
+             * @default []
+             */
+            cues: components["schemas"]["LiveCue"][];
+            /** Elapsed S */
+            elapsed_s: number;
+            /**
+             * Landmarks
+             * @default null
+             */
+            landmarks: number[] | null;
+            /**
+             * Limit Reached
+             * @default false
+             */
+            limit_reached: boolean;
+            /** @default null */
+            result: components["schemas"]["AnalysisResult"] | null;
         };
         /** Option */
         Option: {
@@ -1825,6 +1981,207 @@ export interface operations {
                     "application/json": {
                         data: components["schemas"]["Health"];
                     };
+                };
+            };
+        };
+    };
+    post_live_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveStart"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LiveSessionOut"];
+                    };
+                };
+            };
+            /** @description See error.code and error.message */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_live_sessions_session_id_: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done, with no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description See error.code and error.message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    post_live_sessions_session_id_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LiveResult"];
+                    };
+                };
+            };
+            /** @description See error.code and error.message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    post_live_sessions_session_id_frames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    timestamp_ms: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LiveUpdate"];
+                    };
+                };
+            };
+            /** @description See error.code and error.message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description See error.code and error.message */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };

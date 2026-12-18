@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from formvision.schemas import AnalysisStatus
+from formvision.schemas import AnalysisResult, AnalysisStatus
 from formvision.trainer.models import Exercise, Plan, Profile, WorkoutLog
 
 
@@ -142,3 +142,27 @@ class Health(BaseModel):
     database_available: bool
     jobs_pending: int
     version: str
+
+
+class LiveStart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    exercise: str
+    profile_id: int | None = None  # When given, the finished set is saved to this person's history
+
+
+class LiveSessionOut(BaseModel):
+    id: str
+    exercise: str
+    exercise_name: str
+    mode: Literal["reps", "hold"]
+    camera_guide: str
+    edges: list[tuple[int, int]]  # Skeleton bones, as in PoseTrack, for drawing live landmarks
+    max_duration_s: float
+    frame_rate: float  # The most frames a second worth sending
+    max_frame_kb: int
+
+
+class LiveResult(BaseModel):
+    result: AnalysisResult
+    analysis_id: int | None = None  # Set when the set was saved to the person's history

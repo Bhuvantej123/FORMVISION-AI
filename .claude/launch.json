@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "formvision",
+      "runtimeExecutable": "C:\\Coding\\Projects\\FORMVISION-AI\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "api", "--port", "8000"],
+      "cwd": "C:\\Coding\\Projects\\FORMVISION-AI",
+      "port": 8000
+    }
+  ]
+}

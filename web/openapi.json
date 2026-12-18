@@ -1195,6 +1195,215 @@
     "title": "JobOut",
     "type": "object"
    },
+   "LiveCue": {
+    "description": "A possible issue on a rep (or a hold) that just finished, said while the set goes on.",
+    "properties": {
+     "check_id": {
+      "title": "Check Id",
+      "type": "string"
+     },
+     "cue": {
+      "title": "Cue",
+      "type": "string"
+     },
+     "rep": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Rep"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "check_id",
+     "title",
+     "cue"
+    ],
+    "title": "LiveCue",
+    "type": "object"
+   },
+   "LiveResult": {
+    "properties": {
+     "analysis_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Analysis Id"
+     },
+     "result": {
+      "$ref": "#/components/schemas/AnalysisResult"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "LiveResult",
+    "type": "object"
+   },
+   "LiveSessionOut": {
+    "properties": {
+     "camera_guide": {
+      "title": "Camera Guide",
+      "type": "string"
+     },
+     "edges": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "exercise_name": {
+      "title": "Exercise Name",
+      "type": "string"
+     },
+     "frame_rate": {
+      "title": "Frame Rate",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "max_duration_s": {
+      "title": "Max Duration S",
+      "type": "number"
+     },
+     "max_frame_kb": {
+      "title": "Max Frame Kb",
+      "type": "integer"
+     },
+     "mode": {
+      "enum": [
+       "reps",
+       "hold"
+      ],
+      "title": "Mode",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "exercise",
+     "exercise_name",
+     "mode",
+     "camera_guide",
+     "edges",
+     "max_duration_s",
+     "frame_rate",
+     "max_frame_kb"
+    ],
+    "title": "LiveSessionOut",
+    "type": "object"
+   },
+   "LiveStart": {
+    "additionalProperties": false,
+    "properties": {
+     "exercise": {
+      "title": "Exercise",
+      "type": "string"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Profile Id"
+     }
+    },
+    "required": [
+     "exercise"
+    ],
+    "title": "LiveStart",
+    "type": "object"
+   },
+   "LiveUpdate": {
+    "description": "What a live session sends back for one camera frame.",
+    "properties": {
+     "cues": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/LiveCue"
+      },
+      "title": "Cues",
+      "type": "array"
+     },
+     "elapsed_s": {
+      "title": "Elapsed S",
+      "type": "number"
+     },
+     "landmarks": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Landmarks"
+     },
+     "limit_reached": {
+      "default": false,
+      "title": "Limit Reached",
+      "type": "boolean"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnalysisResult"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "elapsed_s"
+    ],
+    "title": "LiveUpdate",
+    "type": "object"
+   },
    "Option": {
     "properties": {
      "label": {
@@ -3131,6 +3340,280 @@
     "summary": "Check that the service, pose model and database are working",
     "tags": [
      "System"
+    ]
+   }
+  },
+  "/api/v1/live/sessions": {
+   "post": {
+    "operationId": "post_live_sessions",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LiveStart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/LiveSessionOut"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Start a live form check from a camera. Starting one ends any other",
+    "tags": [
+     "Live"
+    ]
+   }
+  },
+  "/api/v1/live/sessions/{session_id}": {
+   "delete": {
+    "operationId": "delete_live_sessions_session_id_",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done, with no content."
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Stop a live check without judging or saving it",
+    "tags": [
+     "Live"
+    ]
+   }
+  },
+  "/api/v1/live/sessions/{session_id}/finish": {
+   "post": {
+    "operationId": "post_live_sessions_session_id_finish",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/LiveResult"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Finish the set and judge it as a whole. Saved to history when the session has a profile",
+    "tags": [
+     "Live"
+    ]
+   }
+  },
+  "/api/v1/live/sessions/{session_id}/frames": {
+   "post": {
+    "operationId": "post_live_sessions_session_id_frames",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "properties": {
+         "file": {
+          "format": "binary",
+          "type": "string"
+         },
+         "timestamp_ms": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "timestamp_ms"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/LiveUpdate"
+          }
+         },
+         "required": [
+          "data"
+         ],
+         "type": "object"
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "413": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     },
+     "415": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+       }
+      },
+      "description": "See error.code and error.message"
+     }
+    },
+    "summary": "Send one camera frame (JPEG or PNG). Returns its skeleton, and about once a second the set judged so far",
+    "tags": [
+     "Live"
     ]
    }
   },

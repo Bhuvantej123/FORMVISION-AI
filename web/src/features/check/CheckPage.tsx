@@ -139,6 +139,11 @@ export function Component() {
             </div>
 
             <p className="measure mt-4">{exercise.camera_guide}</p>
+            <p className="mt-3">
+              <Link to={`/check/live?exercise=${exercise.id}`} viewTransition className="link subtitle tap">
+                Or check it live with your camera
+              </Link>
+            </p>
 
             <div
               onDragOver={(event) => {

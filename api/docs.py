@@ -44,6 +44,7 @@ class Documented:
     errors: tuple[int, ...]
     multipart: dict[str, str] | None
     binary: bool
+    multipart_required: tuple[str, ...] = ("file", "exercise")
 
 
 REGISTRY: list[Documented] = []
@@ -71,6 +72,7 @@ def route(
     errors: tuple[int, ...] = (),
     multipart: dict[str, str] | None = None,
     binary: bool = False,
+    multipart_required: tuple[str, ...] = ("file", "exercise"),
 ):
     def decorator(handler):
         adapter = TypeAdapter(list[response] if paged else response) if response is not None else None
@@ -92,7 +94,7 @@ def route(
             return jsonify({"data": adapter.dump_python(result, mode="json")}), status
 
         blueprint.add_url_rule(path, endpoint=handler.__name__, view_func=wrapper, methods=[method])
-        REGISTRY.append(Documented(method, path, summary, tag, status, body, query, response, paged, errors, multipart, binary))
+        REGISTRY.append(Documented(method, path, summary, tag, status, body, query, response, paged, errors, multipart, binary, multipart_required))
         return wrapper
 
     return decorator
@@ -143,7 +145,7 @@ def openapi_document() -> dict[str, Any]:
             operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": _schema(item.body, components)}}}
         if item.multipart is not None:
             fields = {name: ({"type": "string", "format": "binary"} if kind == "file" else {"type": "string" if kind == "string" else kind}) for name, kind in item.multipart.items()}
-            operation["requestBody"] = {"required": True, "content": {"multipart/form-data": {"schema": {"type": "object", "properties": fields, "required": ["file", "exercise"]}}}}
+            operation["requestBody"] = {"required": True, "content": {"multipart/form-data": {"schema": {"type": "object", "properties": fields, "required": list(item.multipart_required)}}}}
 
         responses: dict[str, Any] = {}
         if item.binary:

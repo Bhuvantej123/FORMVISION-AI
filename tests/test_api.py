@@ -45,6 +45,24 @@ class FakeBackend:
     def count_people(self, rgb) -> int:
         return 1
 
+    def open_stream(self):
+        return FakeStream(syn.sequence_from_frames(self.frames))
+
+
+class FakeStream:
+    """Plays the backend's frames back one per call, like a camera in front of a stick figure."""
+
+    def __init__(self, sequence: PoseSequence):
+        self.sequence, self.index, self.closed = sequence, 0, False
+
+    def process(self, rgb, timestamp_ms):
+        i = min(self.index, self.sequence.frame_count - 1)
+        self.index += 1
+        return self.sequence.image[i], self.sequence.world[i], self.sequence.visibility[i]
+
+    def close(self):
+        self.closed = True
+
 
 def tiny_video(frames: int = 15, width: int = 320, height: int = 240) -> bytes:
     buffer = io.BytesIO()

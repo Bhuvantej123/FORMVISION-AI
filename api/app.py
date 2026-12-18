@@ -16,6 +16,7 @@ from formvision.store import Store
 from .docs import API_PREFIX
 from .errors import ApiError, register_error_handlers
 from .jobs import JobManager
+from .live import LiveManager
 from .routes import ALL_BLUEPRINTS
 
 MAX_UPLOAD_MB = 500
@@ -40,9 +41,12 @@ def create_app(config: dict | None = None, backend_factory: Callable[[], PoseBac
         Path(app.config["WORK_DIR"]), store, backend_factory or MediaPipeBackend,
         ttl_s=app.config["JOB_TTL_S"], max_pending=app.config["MAX_PENDING_JOBS"],
     )
+    live = LiveManager(store, backend_factory or MediaPipeBackend)
     atexit.register(jobs.shutdown)
+    atexit.register(live.shutdown)
     app.extensions["store"] = store
     app.extensions["jobs"] = jobs
+    app.extensions["live"] = live
 
     register_error_handlers(app)
     for blueprint in ALL_BLUEPRINTS:

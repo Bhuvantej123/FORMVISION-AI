@@ -121,3 +121,24 @@ class AnalysisResult(BaseModel):
     pose_model: str = ""
     thresholds_status: Literal["provisional", "calibrated"] = "provisional"
     disclaimer: str = DISCLAIMER
+
+
+class LiveCue(BaseModel):
+    """A possible issue on a rep (or a hold) that just finished, said while the set goes on."""
+
+    check_id: str
+    title: str
+    cue: str
+    rep: int | None = None  # The rep it was seen on; None for a hold
+
+
+class LiveUpdate(BaseModel):
+    """What a live session sends back for one camera frame."""
+
+    elapsed_s: float
+    landmarks: list[float] | None = None  # Flat [x, y, visibility] * 33 for this frame, as in PoseTrack
+    # The whole set so far, judged by the same pipeline as an upload. Refreshed about once a second,
+    # otherwise None. Per-frame series and the pose track are left out to keep updates small.
+    result: AnalysisResult | None = None
+    cues: list[LiveCue] = []
+    limit_reached: bool = False  # The session is at its maximum length and takes no more frames

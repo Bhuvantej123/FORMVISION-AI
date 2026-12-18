@@ -59,6 +59,17 @@ class PoseSequence:
             )
 
 
+LandmarkRows = tuple[np.ndarray, np.ndarray, np.ndarray]  # image (33, 3), world (33, 3), visibility (33,)
+
+
+class PoseStream(Protocol):
+    """Frames from a live camera, one at a time, with tracking carried from frame to frame."""
+
+    def process(self, rgb: np.ndarray, timestamp_ms: int) -> LandmarkRows: ...
+
+    def close(self) -> None: ...
+
+
 class PoseBackend(Protocol):
     name: str
 
@@ -72,6 +83,8 @@ class PoseBackend(Protocol):
     def process_image(self, rgb: np.ndarray) -> PoseSequence: ...
 
     def count_people(self, rgb: np.ndarray) -> int: ...
+
+    def open_stream(self) -> PoseStream: ...
 
 
 def _model_path(variant: str) -> Path:
@@ -146,6 +159,21 @@ class MediaPipeBackend:
             return 0
         sizes = [max(lm.y for lm in pose) - min(lm.y for lm in pose) for pose in result.pose_landmarks]
         return sum(size >= 0.5 * max(sizes) for size in sizes)
+
+    def open_stream(self) -> PoseStream:
+        """One landmarker kept open for a live session. Timestamps must increase."""
+        return _MediaPipeStream(self._options(vision.RunningMode.VIDEO))
+
+
+class _MediaPipeStream:
+    def __init__(self, options: vision.PoseLandmarkerOptions) -> None:
+        self._landmarker = vision.PoseLandmarker.create_from_options(options)
+
+    def process(self, rgb: np.ndarray, timestamp_ms: int) -> LandmarkRows:
+        return _extract(self._landmarker.detect_for_video(_to_mp_image(rgb), int(timestamp_ms)))
+
+    def close(self) -> None:
+        self._landmarker.close()
 
 
 def _to_mp_image(rgb: np.ndarray) -> mp.Image:

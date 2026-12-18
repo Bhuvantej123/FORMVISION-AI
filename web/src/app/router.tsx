@@ -49,6 +49,7 @@ export const router = createBrowserRouter([
           { path: "/library", lazy: () => import("@/features/library/LibraryPage") },
           { path: "/library/:exerciseId", lazy: () => import("@/features/library/ExercisePage") },
           { path: "/check", lazy: () => import("@/features/check/CheckPage") },
+          { path: "/check/live", lazy: () => import("@/features/check/LivePage") },
           { path: "/check/jobs/:jobId", lazy: () => import("@/features/check/JobPage") },
           { path: "/check/jobs/:jobId/result", lazy: () => import("@/features/results/ResultsPage") },
           { path: "/history", lazy: () => import("@/features/history/HistoryPage") },

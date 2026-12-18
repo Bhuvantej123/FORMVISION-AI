@@ -28,3 +28,7 @@ export type PoseTrack = Schemas["PoseTrack"];
 export type SeriesData = Schemas["SeriesData"];
 export type Pattern = PlanItem["pattern"];
 export type CheckStatus = CheckResult["status"];
+export type LiveSessionOut = Schemas["LiveSessionOut"];
+export type LiveUpdate = Schemas["LiveUpdate"];
+export type LiveResult = Schemas["LiveResult"];
+export type LiveCue = Schemas["LiveCue"];
